@@ -1,0 +1,9 @@
+node_modules/
+castle/app/dist/
+castle/app/dist.new/
+castle/app/results/
+castle/outside/f.html
+castle/outside/f/check.json
+castle/outside/f/walks.json
+__pycache__/
+.DS_Store

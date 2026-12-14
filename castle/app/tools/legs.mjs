@@ -1,0 +1,9 @@
+// Offline walk: every link both ways with the page's own floor and move code, then everything reachable from the front.
+import { compile, linkWay, follow } from '../src/world.js'; import { load } from './mapdata.mjs';
+const W = compile(load()), tab = {}, bad = []; let n = 0, jump = 0, far = 0; for (const d of W.doors) d.open = 1;
+for (const [id, L] of W.links) { const k = L.l.kind + ' ' + L.how; tab[k] = (tab[k] || 0) + 1; if (L.how === 'skip' || L.how === 'climb' || L.how === 'inside') continue; if (L.how === 'shut' && !L.s && !L.at) { bad.push([id, 'room-side door', L.l.from, L.l.to]); continue; } for (const back of L.how === 'shut' ? [0] : [0, 1]) { let r; try { r = follow(W, linkWay(W, id, back)); } catch (e) { r = { why: e.message }; } n++; if (!r.ok) bad.push([id, back, L.how, L.l.from, '->', L.l.to, JSON.stringify(r)]); else { jump = Math.max(jump, r.jump); far += r.far; } } }
+console.log(tab); console.log('walks', n, 'failed', bad.length, 'largest step', jump.toFixed(3), 'metres', far | 0); for (const b of bad) console.log(b.join(' '));
+const seen = new Set(['hall']), go = ['hall']; while (go.length) for (const o of W.places.get(go.pop()).open) for (const k of [o.a, o.b]) if (!o.look && !seen.has(k)) { seen.add(k); go.push(k); } console.log('unreachable', [...W.places.keys()].filter(k => !seen.has(k)));
+if (process.argv[2]) for (const k in { owl: 1, raven_stair: 1, astronomy: 1, moving_stair: 1, crinoline: 1 }) console.log(k, JSON.stringify(W.places.get(k).T.stops), W.places.get(k).T.hole);
+for (const v of W.voids) console.log(v.id, v.box.join(), 'arches', W.places.get(v.id).arches.length, [...new Set(W.places.get(v.id).arches.map(a => a.cell))].join(' '));
+console.log('low doors', W.openings.filter(o => o.h < 2.2).map(o => o.link + ':' + o.h).join(' ')); console.log(Object.entries(W.places).length, [...W.places.values()].filter(p => p.room).map(p => p.id + p.origin + ' ' + p.yaw).join(' | '));

@@ -1,0 +1,4 @@
+import { compile } from './world.js'; import { buildPlace, buildLeaf, pieces, small } from './build.js'; import { stoneTextures } from './textures.js';
+// Castle half of the builder thread; the finished rooms' own builders are added by the build script.
+let W = null; const bufs = (o, m = []) => { if (ArrayBuffer.isView(o)) m.push(o.buffer); else if (o && typeof o === 'object') for (const k in o) bufs(o[k], m); return m; };
+export const castleJob = (f, a) => { const placed = (r) => (r.geo = pieces(r.geo).map(small), r.movers && Object.keys(r.movers).forEach(k => r.movers[k] = small(r.movers[k])), r); if (f === 'map') { W = compile(a[0]); return [true, []]; } const r = f === 'place' ? placed(buildPlace(W, a[0])) : f === 'leaf' ? buildLeaf(...a) : f === 'stone' ? stoneTextures(512) : null; return [r, bufs(r)]; };

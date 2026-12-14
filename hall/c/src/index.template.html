@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>The Great Hall, at midnight</title><link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--ink:#efe3c8;--dim:#b9ac90}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#020306;overflow:hidden;color:var(--ink);font:16px/1.4 "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0 14px;min-height:44px}button:focus-visible{outline:2px solid #f0c878;outline-offset:2px;border-radius:3px}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:#020306;transition:opacity 1.8s .1s,visibility 0s 2s;z-index:5}#load.gone{opacity:0;visibility:hidden}
+#track{width:180px;height:1px;background:#3a3427}#bar{height:1px;background:#f0c878;transform:scaleX(0);transform-origin:left;transition:transform .3s}.failed #track{display:none}
+#loadmsg{margin:0;color:var(--dim);text-align:center;max-width:30ch}
+#prompt{position:fixed;left:0;right:0;bottom:max(9vh,calc(env(safe-area-inset-bottom) + 40px));text-align:center;transition:opacity .9s,visibility 0s .9s}#prompt.gone{opacity:0;visibility:hidden}
+#open{font-size:1.3rem;padding:10px 26px;text-shadow:0 0 24px #000,0 0 6px #000}
+#ui{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:flex;opacity:0;visibility:hidden;transition:opacity 1.4s;font-size:.94rem;text-shadow:0 0 8px #000,0 1px 2px #000}
+.free #ui{opacity:1;visibility:visible}#ui button{color:var(--dim)}#ui button[aria-pressed=true]{color:#ffd98f}#ui button:hover{color:#fff}
+#hint{position:fixed;left:max(22px,env(safe-area-inset-left));bottom:max(23px,calc(env(safe-area-inset-bottom) + 11px));margin:0;color:var(--dim);font-size:.94rem;opacity:0;transition:opacity 1.4s;text-shadow:0 0 8px #000,0 1px 2px #000;pointer-events:none}.free #hint{opacity:1}.free #hint.gone{opacity:0}
+#stick{position:fixed;left:50%;margin-left:-48px;bottom:calc(62px + env(safe-area-inset-bottom));width:96px;height:96px;border-radius:50%;border:1px solid #efe3c84d;background:#0000002e;touch-action:none;display:none}#knob{position:absolute;inset:29px;border-radius:50%;background:#efe3c83d;pointer-events:none}
+@media (pointer:coarse){.free #stick{display:block}#hint{display:none}}@media (max-width:600px){#ui{left:8px;right:8px;justify-content:space-between}#ui button{padding:0 10px}}
+.shot #load,.shot #prompt,.shot #ui,.shot #hint,.shot #stick{display:none!important}
+</style></head><body>
+<canvas id="view" aria-label="A dark stone hall with four long tables, floating candles and a ceiling of night sky"></canvas>
+<div id="load"><p id="loadmsg" role="status">Crossing the Entrance Hall</p><div id="track"><div id="bar"></div></div></div>
+<div id="prompt"><button id="open">Push the doors</button></div>
+<p id="hint">Drag to look. W A S D to walk.</p>
+<div id="stick" aria-hidden="true"><div id="knob"></div></div>
+<div id="ui"><button data-sky="clear">Clear</button><button data-sky="snow">Snow</button><button data-sky="storm">Storm</button><button id="sound" aria-pressed="false">Sound off</button></div>
+<script>window.HALL_MANIFEST=__MANIFEST__</script><script src="hall.js"></script>
+</body></html>

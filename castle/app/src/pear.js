@@ -1,0 +1,43 @@
+// The painting that hides the kitchens: rub or tap the pear, it squirms and turns into a handle, pull the handle and the painting swings out on its hinge.
+import * as THREE from 'three';
+import { LEAF, DOOR } from './kitchplan.js'; import { BODY, EYE, move } from './world.js';
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), smooth = (x) => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
+const REACH = 3.3, WIDE = 2.86, [PA, PB, P0, P1] = LEAF.pic;
+export function makePear(X) { const { S, W, U, places, cam, size, calm } = X, at = W.pear.at, face = W.cells.get('kitchen_corridor').inner[1], hinge = [face - .03, at[2] + LEAF.a], spot = [face - 2.75, at[2] - 1.35];
+  const pear = { turned: 0, want: 0, open: 0, pull: 0, squirm: 0, time: 0, still: 0, shy: 0, was: '', rub: 0, p: new THREE.Vector3(face - .08, at[1] + P1 - LEAF.pear[1] * (P1 - P0), at[2] + PA + LEAF.pear[0] * (PB - PA)) };
+  const inside = () => S.cell === 'kitchens', here = () => S.owner === 'castle' && S.cell === 'kitchen_corridor', away = () => Math.hypot(S.p.x - at[0], S.p.z - at[2]), ready = () => places.get('kitchens').level === 'full';
+  const rayTo = (px, py) => new THREE.Vector3(px / size.w * 2 - 1, 1 - py / size.h * 2, .5).unproject(cam).sub(cam.position).normalize();
+  // What of the closed painting lies under the finger. The pear is never smaller to the finger than a fingertip.
+  pear.under = (px, py) => { if (!here() || pear.open > .02) return null; const o = cam.position, d = rayTo(px, py); if (d.x < .05) return null; const k = (face - .08 - o.x) / d.x, y = o.y + d.y * k, z = o.z + d.z * k; if (k < 0 || k > 16 || Math.abs(z - at[2]) > LEAF.a || y < at[1] || y > at[1] + LEAF.h) return null; const c = pear.p.clone().project(cam), off = Math.hypot((c.x + 1) / 2 * size.w - px, (1 - c.y) / 2 * size.h - py), w = (PB - PA) * LEAF.size[0] * 1.5, h = (P1 - P0) * LEAF.size[1] * 1.35; return { d: k, pear: off < 30 || ((z - pear.p.z) / w) ** 2 + ((y - pear.p.y) / h) ** 2 < 1, near: Math.hypot(S.p.x - pear.p.x, S.p.z - pear.p.z) < REACH }; };
+  pear.tickle = (k) => { if (pear.want) return; pear.squirm = Math.max(pear.squirm, Math.min(1, pear.squirm + k)); pear.rub += k; if (now() - (pear.sang || -1e9) > 700) { pear.sang = now(); giggle(X.audio(), .5 + .5 * Math.min(1, pear.rub)); } if (pear.rub >= 1) { pear.want = 1; pear.rub = 0; pear.squirm = 1; } };
+  pear.tug = () => { if (pear.turned < .95) return; pear.pull = 1; if (!pear.heard) { pear.heard = 1; creak(X.audio()); } };
+  const now = () => performance.now();
+  pear.tap = (u) => { if (!u.near) { X.wayTo('kitchen_corridor', [face - 2.1, at[1], at[2]], { then: () => X.look([pear.p.x, pear.p.z], pear.p.y + .25) }); return; } if (!u.pear) return pear.turned > .95 ? pear.tug() : X.look([pear.p.x, pear.p.z], pear.p.y + .25); pear.turned > .95 ? pear.tug() : pear.tickle(1); };
+  pear.step = (dt) => { pear.time += dt; const d = away(), in_ = inside(); if (in_ || here()) ahead(X.audio()); const hx = S.p.x - hinge[0], hz = S.p.z - hinge[1], far = S.owner !== 'castle' || !here() && !in_, clear = !here() || Math.hypot(hx, hz) > WIDE || hx > 0;
+    if (in_ && d < 2.9 + Math.hypot(S.vx, S.vz) * .8 && pear.open < 1) { pear.want = 1; pear.turned = 1; pear.tug(); }
+    if (pear.open > 0 && (far || d > (in_ ? 4.2 : 4.4)) && (clear || d > 4.4)) pear.pull = 0;
+    if (!pear.open && !pear.pull && pear.want && (far || d > 7)) pear.want = 0; if (!pear.open && !pear.pull) pear.heard = 0;
+    pear.turned = clamp(pear.turned + (pear.want ? dt / .9 * (pear.squirm > .55 && pear.turned < .05 ? 0 : 1) : -dt / .9), 0, 1);
+    pear.squirm = Math.max(0, pear.squirm - dt * (pear.want ? .9 : .7));
+    // The visitor does nothing for a while: one small wriggle, and no second until the visitor has been away.
+    if (X.on && here() && d < 4.2 && !pear.want && -Math.sin(S.yaw) > .8) { pear.still += dt; if (pear.still > 8 && !pear.shy && !calm) { pear.shy = 1; pear.squirm = .30; } } else { pear.still = 0; if (far || d > 7) pear.shy = 0; }
+    // The leaf needs the floor in front of it, so the visitor steps back as anyone would who pulls a wide door.
+    if (pear.pull && pear.open < 1 && here() && !clear) { const x = spot[0] - S.p.x, z = spot[1] - S.p.z, l = Math.hypot(x, z) || 1, v = Math.min(l, 1.9 * dt); move(W, S.p, x / l * v, z / l * v); X.hold(); if (!pear.eased) { pear.eased = 1; } }
+    if (pear.pull && pear.open < .5 && here()) X.look([at[0] + 1.2, at[2] + .2], at[1] + 1.5); const limit = clear || !here() ? 1 : .07;
+    if (pear.pull ? ready() || pear.open < .03 : true) { const to = pear.pull ? Math.min(limit, ready() ? 1 : .03) : 0; if (to > pear.open) pear.open = Math.min(to, pear.open + dt / (in_ ? 1.3 : 2.1)); else if (!pear.pull) pear.open = Math.max(0, pear.open - dt / 2.0); }
+    W.pear.open = pear.open; const a = smooth(pear.open) * 2.90;
+    if (pear.open < .80 && d > 1.1) (W.shut ||= []).push([at[0], at[2], .9, ['kitchen_corridor', 'kitchens']]);
+    if (a > .02) for (let r = .3; r < LEAF.a * 2; r += .32) { const x = hinge[0] - Math.sin(a) * r, z = hinge[1] - Math.cos(a) * r; if (Math.hypot(S.p.x - x, S.p.z - z) > .32) (W.shut ||= []).push([x, z, .10, ['kitchen_corridor']]); }
+    const s = calm ? pear.squirm * .35 : pear.squirm; U.uPear.value.set(s * (1 - pear.turned), pear.time, smooth(pear.turned * 1.6));
+    const pl = places.get('kitchen_corridor'), m = pl.movers, key = pear.turned + ',' + a + ',' + s; if (!m || !pl.group || key === pear.was) return; pear.was = key;
+    m.leaf.position.set(hinge[0], at[1], hinge[1]); m.leaf.rotation.y = a; m.leaf.updateMatrixWorld(true);
+    const h = m.handle, t = pear.turned, g = smooth(t) * (1 + .22 * Math.sin(Math.min(1, t * 1.02) * Math.PI) * (calm ? 0 : 1)), q = pear.p, ly = q.y - at[1], lz = q.z - hinge[1], lx = -.05 + .03, ws = Math.sin(pear.time * 17) * s * .05; h.visible = t > 0;
+    h.position.set(hinge[0] + lx * Math.cos(a) + lz * Math.sin(a), at[1] + ly, hinge[1] - lx * Math.sin(a) + lz * Math.cos(a)); h.scale.set(Math.max(.01, g), 1 + ws, 1 - ws); h.rotation.y = a; h.updateMatrixWorld(true); };
+  pear.reset = () => { pear.was = ''; }; pear.moving = () => pear.open > 0 && pear.open < 1 || pear.turned > 0 && pear.turned < 1 || pear.squirm > 0; pear.hinge = hinge; pear.spot = spot; return pear; }
+// A small thing being tickled: short breathy notes that tumble downwards, through the two resonances of a tiny mouth.
+function giggle(a, k) { if (!a) return; const t = a.currentTime + .01, out = a.createGain(); out.gain.value = .16 * k; out.connect(a.destination); const f1 = a.createBiquadFilter(), f2 = a.createBiquadFilter(); f1.type = f2.type = 'bandpass'; f1.frequency.value = 950; f1.Q.value = 3; f2.frequency.value = 2700; f2.Q.value = 5; const g1 = a.createGain(); g1.gain.value = 1.6; f1.connect(g1); g1.connect(out); f2.connect(out); const n = 5 + Math.round(3 * k); let at = t; for (let i = 0; i < n; i++) { const s = a.createOscillator(), g = a.createGain(), f = 640 * (1 + .22 * Math.sin(i * 2.1)) * (1 - i * .025) * (.94 + Math.random() * .12), l = .085 + Math.random() * .03; s.type = 'sawtooth'; s.frequency.setValueAtTime(f * 1.25, at); s.frequency.exponentialRampToValueAtTime(f * .82, at + l); g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(.5 * (1 - i / n * .6), at + .018); g.gain.exponentialRampToValueAtTime(.0005, at + l); s.connect(g); g.connect(f1); g.connect(f2); s.start(at); s.stop(at + l + .02); if (i === n - 1) s.onended = () => out.disconnect(); at += l + .035 + Math.random() * .02; } }
+// A heavy frame leaving its latch and turning on two iron hinges.
+const wood = { b: null, g: null }; function* carve(a) { const n = Math.floor(a.sampleRate * 1.9), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); let p = 0, l = 0; for (let i = 0; i < n; i++) { if (i % 900 === 899) yield; const s = i / a.sampleRate, e = Math.sin(Math.min(1, s / 1.8) * Math.PI) ** .7, f = 34 + 22 * Math.sin(s * 2.3) + 9 * Math.sin(s * 11); p += f / a.sampleRate; if (p > 1) { p -= 1; l = 1; } l *= .9965; d[i] = l * Math.sin(i * .062 + Math.sin(i * .011)) * e * .22 + (s < .05 ? (Math.random() * 2 - 1) * Math.exp(-s * 90) * .9 : 0); } wood.b = b; }
+// Worked out a little each frame while the visitor is near: all at once it held up the picture for a tenth of a second.
+function ahead(a) { if (!a || wood.b) return; wood.g ||= carve(a); wood.g.next(); }
+function creak(a) { if (!a || !wood.b) return; const t = a.currentTime + .01, b = wood.b, s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; f.type = 'lowpass'; f.frequency.value = 1500; g.gain.value = .35; s.connect(f); f.connect(g); g.connect(a.destination); s.start(t); s.onended = () => g.disconnect(); }

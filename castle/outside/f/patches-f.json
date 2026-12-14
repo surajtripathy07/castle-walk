@@ -1,0 +1,39 @@
+{
+ "low": [
+  {
+   "id": "lake",
+   "from": "place('lake', 'The lake', -9, 'water', (170, 900, -640, 400), 'Black water; the giant squid', 'B1 c6', B, 'Below the castle, which stands high above it', y=-110.5, h=.5, short='Lake')",
+   "to": "place('lake', 'The lake', -9, 'water', (-500, 560, 200, 900), 'Black water; the giant squid', 'B1 c6', B, 'Behind the castle, under its cliff, and out to the hills. A broad arm of it lies between the castle and the Forest', y=-50.5, h=.5, short='Lake', outline=[(171, 100), (171, 52), (181, 8), (231, -5), (279, 9), (330, 30), (373, 53), (413, 76), (457, 102), (501, 128), (542, 151), (589, 174), (636, 197), (678, 215), (722, 233), (770, 251), (816, 267), (865, 282), (871, 301), (886, 465), (825, 605), (733, 730), (665, 897), (520, 980), (375, 974), (222, 1002), (109, 1114), (-26, 1179), (-144, 1277), (-280, 1366), (-441, 1321), (-520, 1188), (-581, 1057), (-677, 944), (-832, 1024), (-995, 1021), (-995, 802), (-864, 615), (-820, 479), (-836, 392), (-787, 373), (-745, 354), (-705, 332), (-661, 304), (-618, 273), (-579, 238), (-545, 202), (-513, 161), (-486, 118), (-461, 73), (-442, 26), (-422, -21), (-399, -64), (-368, -98), (-324, -116), (-281, -94), (-254, -48), (-238, 2), (-228, 48), (-219, 94), (-202, 141), (-167, 177), (-116, 187), (-69, 183), (-16, 179), (38, 175), (84, 172), (129, 173), (167, 147)])"
+  },
+  {
+   "id": "harbour",
+   "from": "ground('harbour', 'Underground harbour', (118, 130, 112, 124), -110.5, 'Rocks and pebbles; small boats', 'B1 c6', B, 'Under the castle, at the end of a dark water tunnel. A passage in the rock climbs to the grass below the walls', 'front_lawn', [(130, -25), (142, 20), (142, 105), (122, 105), (122, 0), (142, 0), (142, 100), (124, 112)], h=6, kind='cave', short='Boats')",
+   "to": "ground('harbour', 'Underground harbour', (118, 130, 112, 124), -50.5, 'Rocks and pebbles; small boats', 'B1 c6', B, 'Under the castle, at the end of a dark water tunnel. A passage in the rock climbs to the grass below the walls', 'front_lawn', [(130, -25), (142, 20), (142, 105), (122, 105), (122, 84), (134, 84), (134, 100), (124, 112)], h=6, kind='cave', short='Boats')"
+  },
+  {
+   "id": "water tunnel",
+   "from": "link('harbour', 'lake', (130, 118), 'water', 'B1 c6', B, y=(-110.5, -110.5), reliable=False, trick='by boat, through the tunnel; a curtain of ivy hides its mouth', path=[(130, 118), (170, 118)])",
+   "to": "link('harbour', 'lake', (130, 118), 'water', 'B1 c6', B, y=(-50.5, -50.5), reliable=False, trick='by boat, through the tunnel; a curtain of ivy hides its mouth', path=[(130, 118), (170, 118), (200, 150), (200, 200)])"
+  },
+  {
+   "id": "hut",
+   "from": "ground('hut', 'Hagrid\\'s hut', (-240, -232, -90, -82), -20, 'One wooden room; pumpkins behind', 'B3 c6', B, 'Down the sloping lawns, beside the Forbidden Forest', 'front_lawn', [(-100, -60), (-232, -86)], short='Hagrid')",
+   "to": "ground('hut', 'Hagrid\\'s hut', (-356, -348, -148, -140), -42, 'One wooden room; pumpkins behind', 'B3 c6', B, 'Down the sloping lawns and round the end of the lake\\'s arm, beside the Forbidden Forest', 'front_lawn', [(-100, -60), (-200, -118), (-300, -158), (-348, -146)], short='Hagrid')"
+  },
+  {
+   "id": "beech",
+   "from": "ground('beech', 'Beech tree by the lake', (156, 164, -70, -62), -8, 'A broad beech', 'B5 c28', O, 'The book has it beside the lake. The shore below is too far down here, so it stands on the lawn for now; the outside view moves it', 'front_lawn', [(130, -64), (156, -66)], h=12, short='Beech', waiting=SHORE)",
+   "to": "ground('beech', 'Beech tree by the lake', (-242, -234, -70, -62), -44, 'A broad beech', 'B5 c28', O, 'At the foot of the left lawns, where the bank is gentle', 'front_lawn', [(-100, -60), (-170, -92), (-234, -68)], h=12, short='Beech')"
+  },
+  {
+   "id": "tomb",
+   "from": "ground('tomb', 'White tomb', (156, 164, -112, -104), -8, 'White marble', 'B6 c30', O, 'The book has it beside the lake. Waiting with the beech', 'beech', [(160, -70), (160, -104)], short='White tomb', waiting=SHORE)",
+   "to": "ground('tomb', 'White tomb', (-272, -264, -116, -108), -44, 'White marble', 'B6 c30', O, 'Beside the lake, with the Forest across the water', 'beech', [(-242, -70), (-264, -108)], short='White tomb')"
+  },
+  {
+   "id": "forest",
+   "from": "ground('forest', 'Forbidden Forest', (-420, -252, -240, 170), -22, 'A wall of dark trees', 'B3 c6', F, 'Beyond Hagrid\\'s hut', 'hut', [(-240, -86), (-252, -86)], h=20, short='Forest')",
+   "to": "ground('forest', 'Forbidden Forest', (-640, -400, -330, 250), -34, 'A wall of dark trees', 'B3 c6', F, 'Beyond Hagrid\\'s hut, and on along the far bank of the lake\\'s arm', 'hut', [(-356, -144), (-400, -144)], h=20, short='Forest')"
+  }
+ ]
+}

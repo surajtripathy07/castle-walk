@@ -1,0 +1,21 @@
+{
+  "name": "castle-walk",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20.11" },
+  "scripts": {
+    "start": "node serve.mjs",
+    "map": "python3 castle/build_map.py && python3 castle/check.py",
+    "check": "node castle/app/tools/legs.mjs && node castle/app/tools/head.mjs && node castle/app/tools/slip.mjs",
+    "build:inside": "node castle/app/tools/build.mjs",
+    "build:outside": "node castle/outside/tools/page-f.mjs",
+    "build": "npm run check && npm run build:inside && npm run build:outside && node publish.mjs"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.0",
+    "three": "0.180.0",
+    "three-mesh-bvh": "0.9.1"
+  }
+}
