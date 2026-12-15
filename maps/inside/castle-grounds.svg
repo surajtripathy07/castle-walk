@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 513" width="100%" role="img" aria-label="Grounds near the castle">
+<title>Grounds near the castle, castle plan</title>
+<style>svg text{font:bold 10.5px Helvetica,Arial,sans-serif;text-anchor:middle;fill:#1d1a14;paint-order:stroke;stroke:#fffdf7;stroke-width:2.8px;stroke-linejoin:round}text.m{fill:#0f5a45}text.h{font:bold 20px Georgia,serif;text-anchor:start;stroke:none}text.k{font:11px Helvetica,Arial,sans-serif;stroke:none}
+rect,ellipse{stroke:#4c463b;stroke-width:.9}.corridor,.landing,.threshold{stroke:#c3b48d;stroke-width:.5}.solid{stroke:#b9b2a4}.ground,.water,.courtyard{stroke:#9fb08c;stroke-width:.6}.pocket{stroke:#7a3f91;stroke-width:1.2;stroke-dasharray:2.5 2}.ghost{stroke:#b9b2a4;stroke-dasharray:3 3;stroke-width:.8}.flight{stroke:#7a5a1e}
+.tread{stroke:#c9a25a;stroke-width:.6;fill:none}.up{stroke:#7a2f12;stroke-width:1.5}.door{fill:#fffdf7;stroke:#4c463b;stroke-width:.8}.path{stroke:#8a7a52;stroke-width:1.8;stroke-dasharray:5 3;fill:none}.lead{stroke:#6b6353;stroke-width:.7;fill:none}.mark{fill:#1f7a61;stroke:#fffdf7;stroke-width:.7}
+</style>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#7a2f12"/></marker></defs>
+<rect width="100%" height="100%" fill="#faf6ec"/>
+<text x="12" y="26" class="h">Grounds near the castle</text><text x="12" y="42" class="k" style="text-anchor:start">North at the top. The front doors face the left edge.</text>
+<svg x="8" y="66" width="374" height="363.0" viewBox="0 0 374 363.0" role="img" aria-label="Grounds near the castle">
+<rect x="240.6" y="123.8" width="92.8" height="140.2" class="solid" fill="#e6e1d8"/>
+<rect x="144.4" y="315.6" width="226.9" height="44.7" class="water" fill="#b9d7e6"/>
+<rect x="75.6" y="2.8" width="281.9" height="22.7" class="ground" fill="#d3e3c3"/>
+<rect x="189.1" y="129.9" width="39.9" height="158.1" class="ground" fill="#d3e3c3"/>
+<rect x="55.0" y="222.8" width="75.6" height="44.7" class="ground" fill="#d3e3c3"/>
+<rect x="279.1" y="80.4" width="19.2" height="24.8" class="ground" fill="#d3e3c3"/>
+<rect x="103.1" y="77.7" width="12.4" height="12.4" class="ground" fill="#d3e3c3"/>
+<rect x="279.1" y="112.1" width="11.0" height="8.2" class="ground" fill="#d3e3c3"/>
+<rect x="317.6" y="279.8" width="8.2" height="8.2" class="cave" fill="#d8d2c6"/>
+<rect x="2.8" y="194.6" width="4.1" height="8.2" class="ground" fill="#d3e3c3"/>
+<rect x="178.8" y="33.7" width="5.5" height="5.5" class="ground" fill="#d3e3c3"/>
+<rect x="192.5" y="305.9" width="5.5" height="5.5" class="ground" fill="#d3e3c3"/>
+<rect x="163.6" y="305.9" width="5.5" height="5.5" class="ground" fill="#d3e3c3"/>
+<path d="M228.9 198.7L228.9 198.7" class="path"/>
+<path d="M189.1 198.7L130.6 208.3L68.8 190.4L6.9 198.7" class="path"/>
+<path d="M189.1 243.4L130.6 243.4" class="path"/>
+<path d="M199.4 129.9L181.5 39.2" class="path"/>
+<path d="M192.5 129.9L112.8 90.1" class="path"/>
+<path d="M181.5 33.7L181.5 25.4" class="path"/>
+<path d="M281.4 156.1L281.4 120.3" class="path"/>
+<path d="M284.6 112.1L284.6 105.2" class="path"/>
+<path d="M220.0 129.9L247.5 96.9L275.0 98.3L276.4 116.2L279.1 116.2" class="path"/>
+<path d="M196.6 288.1L195.2 305.9" class="path"/>
+<path d="M192.5 308.7L169.1 308.7" class="path"/>
+<path d="M223.4 288.1L254.4 296.3L312.8 296.3L312.8 282.6L240.6 282.6L240.6 296.3L309.4 296.3L317.6 283.9" class="path"/>
+<text x="195.2" y="312.5">Beech</text>
+<text x="181.5" y="40.2">Hagrid</text>
+<path d="M161.6 308.7L165.6 308.7" class="lead"/>
+<text x="130.2" y="312.5">White tomb</text>
+<text x="17.7" y="202.5">Gates</text>
+<text x="321.8" y="287.7">Boats</text>
+<text x="284.6" y="120.0">Cabbages</text>
+<text x="109.3" y="87.7">Willow</text>
+<text x="288.8" y="96.6">Greenhouses</text>
+<text x="92.8" y="248.9">Quidditch</text>
+<text x="209.0" y="212.8">Lawns</text>
+<text x="216.6" y="17.9">Forest</text>
+<text x="257.8" y="341.7">Lake</text>
+<text x="287.0" y="197.7">The castle</text>
+</svg>
+<path d="M14 447.0h68.8" stroke="#2b261d" stroke-width="3"/><text x="14" y="443.0" class="k" style="text-anchor:start">0</text><text x="82.8" y="443.0" class="k">100 m</text><path d="M14 473.0H40" class="path"/><text style="text-anchor:start" x="48" y="477.0" class="k">Path</text><path d="M27 504.0l4 4l-4 4l-4 -4z" class="mark"/><text style="text-anchor:start" x="48" y="495.0" class="k">Something to know the place by</text>
+</svg>

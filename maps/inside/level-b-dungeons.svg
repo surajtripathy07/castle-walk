@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 883" width="100%" role="img" aria-label="Dungeons and basement">
+<title>Dungeons and basement, castle plan</title>
+<style>svg text{font:bold 10.5px Helvetica,Arial,sans-serif;text-anchor:middle;fill:#1d1a14;paint-order:stroke;stroke:#fffdf7;stroke-width:2.8px;stroke-linejoin:round}text.m{fill:#0f5a45}text.h{font:bold 20px Georgia,serif;text-anchor:start;stroke:none}text.k{font:11px Helvetica,Arial,sans-serif;stroke:none}
+rect,ellipse{stroke:#4c463b;stroke-width:.9}.corridor,.landing,.threshold{stroke:#c3b48d;stroke-width:.5}.solid{stroke:#b9b2a4}.ground,.water,.courtyard{stroke:#9fb08c;stroke-width:.6}.pocket{stroke:#7a3f91;stroke-width:1.2;stroke-dasharray:2.5 2}.ghost{stroke:#b9b2a4;stroke-dasharray:3 3;stroke-width:.8}.flight{stroke:#7a5a1e}
+.tread{stroke:#c9a25a;stroke-width:.6;fill:none}.up{stroke:#7a2f12;stroke-width:1.5}.door{fill:#fffdf7;stroke:#4c463b;stroke-width:.8}.path{stroke:#8a7a52;stroke-width:1.8;stroke-dasharray:5 3;fill:none}.lead{stroke:#6b6353;stroke-width:.7;fill:none}.mark{fill:#1f7a61;stroke:#fffdf7;stroke-width:.7}
+</style>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#7a2f12"/></marker></defs>
+<rect width="100%" height="100%" fill="#faf6ec"/>
+<text x="12" y="26" class="h">Dungeons and basement</text><text x="12" y="42" class="k" style="text-anchor:start">North at the top. You enter by the front doors</text><text x="12" y="55" class="k" style="text-anchor:start">at the left edge. Every floor is drawn in the same frame.</text>
+<svg x="8" y="66" width="374" height="679.0" viewBox="0 0 374 679.0" role="img" aria-label="Dungeons and basement">
+<rect x="34.7" y="332.5" width="71.8" height="28.5" class="ghost" fill="none"/>
+<rect x="34.7" y="375.2" width="64.4" height="177.1" class="hall" fill="#b7cbe0"/>
+<rect x="339.3" y="183.3" width="32.2" height="74.3" class="pocket" fill="#e7d3ee"/>
+<rect x="183.3" y="173.4" width="143.7" height="12.4" class="corridor" fill="#f0e4c6"/>
+<rect x="170.9" y="173.4" width="12.4" height="136.9" class="corridor" fill="#f0e4c6"/>
+<rect x="111.5" y="310.3" width="57.0" height="29.0" class="room" fill="#cbd9e6"/>
+<rect x="42.1" y="298.0" width="128.8" height="12.4" class="corridor" fill="#f0e4c6"/>
+<rect x="141.2" y="341.8" width="32.2" height="39.6" class="pocket" fill="#e7d3ee"/>
+<rect x="39.6" y="362.9" width="89.1" height="12.4" class="corridor" fill="#f0e4c6"/>
+<rect x="326.9" y="173.4" width="12.4" height="86.7" class="corridor" fill="#f0e4c6"/>
+<rect x="42.1" y="262.5" width="29.7" height="35.4" class="room" fill="#cbd9e6"/>
+<rect x="74.3" y="310.3" width="27.2" height="26.5" class="room" fill="#cbd9e6"/>
+<rect x="106.5" y="272.5" width="19.8" height="25.5" class="room" fill="#cbd9e6"/>
+<rect x="128.7" y="346.8" width="12.5" height="28.5" class="corridor" fill="#f0e4c6"/>
+<rect x="52.0" y="310.3" width="5.0" height="22.2" class="flight" fill="#fffaf0"/>
+<path d="M52.0 313.5H57.0M52.0 316.7H57.0M52.0 319.8H57.0M52.0 323.0H57.0M52.0 326.2H57.0M52.0 329.3H57.0" class="tread"/><path d="M54.5 310.3L54.5 332.5" class="up" marker-end="url(#a)"/>
+<rect x="106.5" y="353.6" width="22.2" height="5.0" class="flight" fill="#fffaf0"/>
+<path d="M109.7 353.6V358.5M112.8 353.6V358.5M116.0 353.6V358.5M119.2 353.6V358.5M122.4 353.6V358.5M125.5 353.6V358.5" class="tread"/><path d="M128.7 356.0L106.5 356.0" class="up" marker-end="url(#a)"/>
+<circle cx="57.0" cy="298.0" r="2" class="door"/>
+<circle cx="116.4" cy="298.0" r="2" class="door"/>
+<circle cx="86.7" cy="310.3" r="2" class="door"/>
+<circle cx="139.9" cy="310.3" r="2" class="door"/>
+<circle cx="339.3" cy="222.9" r="2" class="door"/>
+<circle cx="84.2" cy="375.2" r="2" class="door"/>
+<circle cx="141.2" cy="361.6" r="2" class="door"/>
+<path d="M84.2 371.6l3.6 3.6l-3.6 3.6l-3.6 -3.6z" class="mark"/>
+<path d="M339.3 219.3l3.6 3.6l-3.6 3.6l-3.6 -3.6z" class="mark"/>
+<text x="117.6" y="359.8">Basement stairs</text>
+<text x="54.5" y="325.2">Dungeon stairs</text>
+<text x="116.4" y="289.0">Snape</text>
+<text x="87.9" y="307.1">Dungeon five</text>
+<text x="57.0" y="284.0">Potions</text>
+<text x="157.3" y="372.3">Hufflepuff</text>
+<text x="139.9" y="328.6">Deathday</text>
+<text x="344.5" y="239.8">Slytherin</text>
+<text x="66.9" y="467.6">Kitchens</text>
+<text x="54.5" y="386.0">Kitchen</text>
+<text x="54.5" y="397.0">corridor</text>
+<path d="M172.9 304.1L168.9 304.1" class="lead"/>
+<text x="219.0" y="307.9">Dungeon passage</text>
+<text x="177.1" y="245.6">Labyrinth</text>
+<path d="M91.0 380.5L84.2 375.2" class="lead"/>
+<text x="107.7" y="390.3" class="m">Fruit</text>
+<text x="107.7" y="401.3" class="m">bowl</text>
+</svg>
+<path d="M14 763.0h61.9" stroke="#2b261d" stroke-width="3"/><text x="14" y="759.0" class="k" style="text-anchor:start">0</text><text x="75.9" y="759.0" class="k">25 m</text><path d="M14 789.0H40" class="up" marker-end="url(#a)"/><text style="text-anchor:start" x="48" y="793.0" class="k">Stairs, arrow points up</text><circle cx="27" cy="807.0" r="2.6" class="door"/><text style="text-anchor:start" x="48" y="811.0" class="k">Door between two places</text><path d="M27 820.0l4 4l-4 4l-4 -4z" class="mark"/><text style="text-anchor:start" x="48" y="829.0" class="k">Something to know the place by</text><rect x="17" y="837.0" width="20" height="10" class="pocket" fill="#e7d3ee"/><text style="text-anchor:start" x="48" y="847.0" class="k">Own room: the door opens into a room of its own size</text><rect x="17" y="855.0" width="20" height="10" class="ghost" fill="none"/><text style="text-anchor:start" x="48" y="865.0" class="k">Dashed grey: Entrance Hall and Great Hall, ground floor</text>
+</svg>

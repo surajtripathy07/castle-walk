@@ -16,7 +16,7 @@ Each picture links to a sharper video.
 |---|---|---|
 | [![The castle in the morning](media/above.gif)](media/above.mp4)<br>The castle and its lake, in the morning | [![Boats on the lake](media/boats.gif)](media/boats.mp4)<br>Crossing the lake by night | [![The Fat Lady](media/fat-lady.gif)](media/fat-lady.mp4)<br>"Take me" leads to the Fat Lady |
 | [![The kitchens](media/kitchens.gif)](media/kitchens.mp4)<br>Through the painting, into the kitchens | [![Divination](media/divination.gif)](media/divination.mp4)<br>Up the ladder into Divination | [![The Moon](media/moon.gif)](media/moon.mp4)<br>A telescope on the Astronomy Tower |
-| [![The Room of Requirement](media/room-of-requirement.gif)](media/room-of-requirement.mp4)<br>The Room of Requirement | [![Through the round hole](media/gryffindor.gif)](media/gryffindor.mp4)<br>Through the round hole into the Gryffindor common room | [![The headmaster's office](media/headmaster.gif)](media/headmaster.mp4)<br>A knock, and into the headmaster's office |
+| [![The Room of Requirement](media/room-of-requirement.gif)](media/room-of-requirement.mp4)<br>The Room of Requirement | [![Through the round hole](media/gryffindor.gif)](media/gryffindor.mp4)<br>Through the round hole to the Gryffindor common room | [![The headmaster's office](media/headmaster.gif)](media/headmaster.mp4)<br>A knock, and into the headmaster's office |
 | [![The snake tap](media/snake-tap.gif)](media/snake-tap.mp4)<br>The tap with the snake, in Moaning Myrtle's bathroom | [![The screaming book](media/library-book.gif)](media/library-book.mp4)<br>The book that screams, in the library | [Great Hall as a video](media/great-hall.mp4) |
 
 The recordings come from the pages themselves at phone size, drawn frame by frame. The flight over the castle and the boat crossing are sped up.
@@ -52,7 +52,11 @@ Some things answer a touch: the telescopes, the brass planets, the pear. The out
 - **You can go in:** the Entrance Hall, Great Hall, Kitchens, Room of Requirement, Divination, Astronomy Tower, Owlery, courtyard, battlements, trophy room, gallery of armour, the dungeon passage, and the stairs and corridors of all seven floors. The Owlery and the trophy room are still bare.
 - **Behind a word or a touch:** the Gryffindor common room, through the round hole behind the Fat Lady; the headmaster's office, past the gargoyle and up the moving stair; Moaning Myrtle's bathroom, with the snake on one tap; the library, where one book screams. The passwords are made up for this project.
 - **Still shut:** the Ravenclaw, Hufflepuff and Slytherin common rooms, the hospital wing, the prefects' bathroom, the classrooms and the teachers' rooms. Their doors stand in the right corridors and do not open. The dormitories and their stair are not built.
-- **Not built:** the secret ways behind tapestries, the passages out of the castle, and the people. You cannot walk from the inside to the outside page.
+- **Not built:** the secret ways behind tapestries, the passages that lead out of the castle, and the people. You cannot walk from the inside to the outside page.
+
+## Maps
+
+[maps/](maps/README.md) holds the plans: [one sheet per floor](maps/README.md#inside-one-plan-per-floor), drawn from the same map the walk uses, and [the grounds and the country round them](maps/grounds-plan.svg), with [the reasoning behind each position](maps/GROUNDS.md). Outside the grounds, the station, Hogsmeade, the lane and the deep Forest aren't built yet. Most positions across the lake are our own guesses.
 
 ## How it is made
 

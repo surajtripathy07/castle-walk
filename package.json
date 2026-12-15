@@ -6,7 +6,7 @@
   "engines": { "node": ">=20.11" },
   "scripts": {
     "start": "node serve.mjs",
-    "map": "python3 castle/build_map.py && python3 castle/check.py",
+    "map": "python3 castle/build_map.py && python3 castle/check.py && python3 maps/draw.py",
     "check": "node castle/app/tools/legs.mjs && node castle/app/tools/head.mjs && node castle/app/tools/slip.mjs",
     "build:inside": "node castle/app/tools/build.mjs",
     "build:outside": "node castle/outside/tools/page-f.mjs",

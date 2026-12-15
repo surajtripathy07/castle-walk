@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 865" width="100%" role="img" aria-label="Ground floor">
+<title>Ground floor, castle plan</title>
+<style>svg text{font:bold 10.5px Helvetica,Arial,sans-serif;text-anchor:middle;fill:#1d1a14;paint-order:stroke;stroke:#fffdf7;stroke-width:2.8px;stroke-linejoin:round}text.m{fill:#0f5a45}text.h{font:bold 20px Georgia,serif;text-anchor:start;stroke:none}text.k{font:11px Helvetica,Arial,sans-serif;stroke:none}
+rect,ellipse{stroke:#4c463b;stroke-width:.9}.corridor,.landing,.threshold{stroke:#c3b48d;stroke-width:.5}.solid{stroke:#b9b2a4}.ground,.water,.courtyard{stroke:#9fb08c;stroke-width:.6}.pocket{stroke:#7a3f91;stroke-width:1.2;stroke-dasharray:2.5 2}.ghost{stroke:#b9b2a4;stroke-dasharray:3 3;stroke-width:.8}.flight{stroke:#7a5a1e}
+.tread{stroke:#c9a25a;stroke-width:.6;fill:none}.up{stroke:#7a2f12;stroke-width:1.5}.door{fill:#fffdf7;stroke:#4c463b;stroke-width:.8}.path{stroke:#8a7a52;stroke-width:1.8;stroke-dasharray:5 3;fill:none}.lead{stroke:#6b6353;stroke-width:.7;fill:none}.mark{fill:#1f7a61;stroke:#fffdf7;stroke-width:.7}
+</style>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#7a2f12"/></marker></defs>
+<rect width="100%" height="100%" fill="#faf6ec"/>
+<text x="12" y="26" class="h">Ground floor</text><text x="12" y="42" class="k" style="text-anchor:start">North at the top. You enter by the front doors</text><text x="12" y="55" class="k" style="text-anchor:start">at the left edge. Every floor is drawn in the same frame.</text>
+<svg x="8" y="66" width="374" height="679.0" viewBox="0 0 374 679.0" role="img" aria-label="Ground floor">
+<ellipse cx="314.6" cy="99.1" rx="22.3" ry="22.3" class="solid" fill="#e6e1d8"/>
+<rect x="326.9" y="205.6" width="12.4" height="141.2" class="solid" fill="#e6e1d8"/>
+<rect x="187.7" y="193.2" width="139.2" height="12.4" class="solid" fill="#e6e1d8"/>
+<ellipse cx="21.1" cy="179.6" rx="16.1" ry="16.1" class="solid" fill="#e6e1d8"/>
+<ellipse cx="333.1" cy="177.1" rx="16.1" ry="16.1" class="solid" fill="#e6e1d8"/>
+<ellipse cx="137.5" cy="19.8" rx="14.9" ry="14.9" class="solid" fill="#e6e1d8"/>
+<ellipse cx="247.7" cy="661.3" rx="12.4" ry="12.4" class="solid" fill="#e6e1d8"/>
+<rect x="187.7" y="205.6" width="139.2" height="141.2" class="courtyard" fill="#d3e3c3"/>
+<rect x="34.7" y="375.9" width="64.4" height="178.3" class="hall" fill="#b7cbe0"/>
+<rect x="175.4" y="193.2" width="12.4" height="183.3" class="corridor" fill="#f0e4c6"/>
+<rect x="34.7" y="332.5" width="71.8" height="28.5" class="hall" fill="#b7cbe0"/>
+<rect x="175.4" y="376.5" width="151.6" height="12.4" class="corridor" fill="#f0e4c6"/>
+<rect x="60.7" y="193.2" width="12.4" height="105.9" class="corridor" fill="#f0e4c6"/>
+<rect x="73.1" y="247.7" width="102.3" height="12.4" class="corridor" fill="#f0e4c6"/>
+<rect x="148.6" y="262.5" width="26.7" height="47.1" class="room" fill="#cbd9e6"/>
+<rect x="109.0" y="260.1" width="32.2" height="37.2" class="room" fill="#cbd9e6"/>
+<rect x="79.3" y="205.6" width="19.8" height="42.1" class="room" fill="#cbd9e6"/>
+<rect x="34.7" y="262.5" width="26.0" height="29.7" class="room" fill="#cbd9e6"/>
+<rect x="64.4" y="554.2" width="27.2" height="22.9" class="room" fill="#cbd9e6"/>
+<rect x="282.9" y="346.8" width="12.4" height="29.7" class="landing" fill="#f6d58c"/>
+<rect x="62.4" y="299.1" width="8.9" height="33.4" class="corridor" fill="#f0e4c6"/>
+<rect x="38.4" y="361.0" width="18.6" height="14.9" class="room" fill="#cbd9e6"/>
+<rect x="59.4" y="361.0" width="14.9" height="14.9" class="threshold" fill="#f0e4c6"/>
+<rect x="45.1" y="327.6" width="6.2" height="5.0" class="room" fill="#cbd9e6"/>
+<path d="M59.6 195.8h2.2v2.2h-2.2zM59.6 212.2h2.2v2.2h-2.2zM59.6 228.6h2.2v2.2h-2.2zM59.6 245.0h2.2v2.2h-2.2zM59.6 261.4h2.2v2.2h-2.2zM59.6 294.3h2.2v2.2h-2.2zM72.0 195.8h2.2v2.2h-2.2zM72.0 212.2h2.2v2.2h-2.2zM72.0 228.6h2.2v2.2h-2.2zM72.0 261.4h2.2v2.2h-2.2zM72.0 277.9h2.2v2.2h-2.2zM72.0 294.3h2.2v2.2h-2.2zM75.7 246.6h2.2v2.2h-2.2zM107.3 246.6h2.2v2.2h-2.2zM123.1 246.6h2.2v2.2h-2.2zM154.7 246.6h2.2v2.2h-2.2zM170.5 246.6h2.2v2.2h-2.2zM75.7 259.0h2.2v2.2h-2.2zM107.3 259.0h2.2v2.2h-2.2zM138.9 259.0h2.2v2.2h-2.2zM154.7 259.0h2.2v2.2h-2.2zM170.5 259.0h2.2v2.2h-2.2zM174.3 195.8h2.2v2.2h-2.2zM174.3 211.8h2.2v2.2h-2.2zM174.3 243.8h2.2v2.2h-2.2zM174.3 275.7h2.2v2.2h-2.2zM174.3 307.7h2.2v2.2h-2.2zM174.3 323.7h2.2v2.2h-2.2zM174.3 355.7h2.2v2.2h-2.2zM174.3 371.7h2.2v2.2h-2.2zM186.6 195.8h2.2v2.2h-2.2zM186.6 211.8h2.2v2.2h-2.2zM186.6 227.8h2.2v2.2h-2.2zM186.6 243.8h2.2v2.2h-2.2zM186.6 259.8h2.2v2.2h-2.2zM186.6 291.7h2.2v2.2h-2.2zM186.6 307.7h2.2v2.2h-2.2zM186.6 323.7h2.2v2.2h-2.2zM186.6 339.7h2.2v2.2h-2.2zM186.6 355.7h2.2v2.2h-2.2zM186.6 371.7h2.2v2.2h-2.2zM194.0 375.4h2.2v2.2h-2.2zM210.0 375.4h2.2v2.2h-2.2zM226.0 375.4h2.2v2.2h-2.2zM242.0 375.4h2.2v2.2h-2.2zM258.1 375.4h2.2v2.2h-2.2zM274.1 375.4h2.2v2.2h-2.2zM322.1 375.4h2.2v2.2h-2.2zM178.0 387.8h2.2v2.2h-2.2zM194.0 387.8h2.2v2.2h-2.2zM226.0 387.8h2.2v2.2h-2.2zM242.0 387.8h2.2v2.2h-2.2zM258.1 387.8h2.2v2.2h-2.2zM274.1 387.8h2.2v2.2h-2.2zM290.1 387.8h2.2v2.2h-2.2zM306.1 387.8h2.2v2.2h-2.2zM322.1 387.8h2.2v2.2h-2.2z" fill="#a2937a"/>
+<rect x="75.8" y="332.5" width="22.2" height="16.8" class="flight" fill="#fffaf0"/>
+<path d="M79.0 332.5V349.4M82.1 332.5V349.4M85.3 332.5V349.4M88.5 332.5V349.4M91.6 332.5V349.4M94.8 332.5V349.4" class="tread"/><path d="M75.8 340.9L98.0 340.9" class="up" marker-end="url(#a)"/>
+<rect x="295.2" y="364.1" width="31.7" height="9.9" class="flight" fill="#fffaf0"/>
+<path d="M298.4 364.1V374.0M301.6 364.1V374.0M304.7 364.1V374.0M307.9 364.1V374.0M311.1 364.1V374.0M314.3 364.1V374.0M317.4 364.1V374.0M320.6 364.1V374.0M323.8 364.1V374.0" class="tread"/><path d="M295.2 369.0L326.9 369.0" class="up" marker-end="url(#a)"/>
+<rect x="52.0" y="310.3" width="5.0" height="22.2" class="flight" fill="#fffaf0"/>
+<path d="M52.0 313.5H57.0M52.0 316.7H57.0M52.0 319.8H57.0M52.0 323.0H57.0M52.0 326.2H57.0M52.0 329.3H57.0" class="tread"/><path d="M54.5 310.3L54.5 332.5" class="up" marker-end="url(#a)"/>
+<rect x="106.5" y="353.6" width="22.2" height="5.0" class="flight" fill="#fffaf0"/>
+<path d="M109.7 353.6V358.5M112.8 353.6V358.5M116.0 353.6V358.5M119.2 353.6V358.5M122.4 353.6V358.5M125.5 353.6V358.5" class="tread"/><path d="M128.7 356.0L106.5 356.0" class="up" marker-end="url(#a)"/>
+<circle cx="66.9" cy="361.0" r="2" class="door"/>
+<circle cx="66.9" cy="375.9" r="2" class="door"/>
+<circle cx="77.3" cy="554.2" r="2" class="door"/>
+<circle cx="45.7" cy="361.0" r="2" class="door"/>
+<circle cx="48.1" cy="332.5" r="2" class="door"/>
+<circle cx="66.9" cy="299.1" r="2" class="door"/>
+<circle cx="60.7" cy="277.4" r="2" class="door"/>
+<circle cx="89.2" cy="247.7" r="2" class="door"/>
+<circle cx="125.1" cy="260.1" r="2" class="door"/>
+<circle cx="175.4" cy="287.3" r="2" class="door"/>
+<circle cx="187.7" cy="272.5" r="2" class="door"/>
+<path d="M96.6 356.5l3.6 3.6l-3.6 3.6l-3.6 -3.6z" class="mark"/>
+<path d="M38.4 329.8l3.6 3.6l-3.6 3.6l-3.6 -3.6z" class="mark"/>
+<path d="M175.4 283.7l3.6 3.6l-3.6 3.6l-3.6 -3.6z" class="mark"/>
+<text x="48.2" y="324.3">Closet</text>
+<text x="47.7" y="372.2">First-years</text>
+<text x="86.9" y="344.7">Marble stair</text>
+<text x="247.7" y="665.1">Headmaster&#x27;s tower</text>
+<text x="78.0" y="569.4">Champions</text>
+<text x="47.7" y="281.2">Firenze</text>
+<text x="89.2" y="230.4">Filch</text>
+<text x="137.5" y="23.6">West Tower</text>
+<text x="333.1" y="180.9">North Tower</text>
+<text x="47.1" y="183.3">Ravenclaw Tower</text>
+<text x="125.1" y="282.4">Care class</text>
+<text x="162.0" y="306.5">Staffroom</text>
+<text x="314.6" y="102.9">Gryffindor Tower</text>
+<text x="94.5" y="318.3">Entrance</text>
+<text x="94.5" y="329.3">Hall</text>
+<text x="66.9" y="468.8">Great Hall</text>
+<text x="257.3" y="279.9">Courtyard</text>
+<text x="289.0" y="365.4">Back stair</text>
+<text x="124.2" y="257.7">Filch&#x27;s corridor</text>
+<text x="251.1" y="386.4">Long gallery</text>
+<text x="181.6" y="331.4">Cloister</text>
+</svg>
+<path d="M14 763.0h61.9" stroke="#2b261d" stroke-width="3"/><text x="14" y="759.0" class="k" style="text-anchor:start">0</text><text x="75.9" y="759.0" class="k">25 m</text><path d="M14 789.0H40" class="up" marker-end="url(#a)"/><text style="text-anchor:start" x="48" y="793.0" class="k">Stairs, arrow points up</text><circle cx="27" cy="807.0" r="2.6" class="door"/><text style="text-anchor:start" x="48" y="811.0" class="k">Door between two places</text><path d="M27 820.0l4 4l-4 4l-4 -4z" class="mark"/><text style="text-anchor:start" x="48" y="829.0" class="k">Something to know the place by</text><rect x="17" y="837.0" width="20" height="10" class="pocket" fill="#e7d3ee"/><text style="text-anchor:start" x="48" y="847.0" class="k">Own room: the door opens into a room of its own size</text>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 865" width="100%" role="img" aria-label="Tower tops">
+<title>Tower tops, castle plan</title>
+<style>svg text{font:bold 10.5px Helvetica,Arial,sans-serif;text-anchor:middle;fill:#1d1a14;paint-order:stroke;stroke:#fffdf7;stroke-width:2.8px;stroke-linejoin:round}text.m{fill:#0f5a45}text.h{font:bold 20px Georgia,serif;text-anchor:start;stroke:none}text.k{font:11px Helvetica,Arial,sans-serif;stroke:none}
+rect,ellipse{stroke:#4c463b;stroke-width:.9}.corridor,.landing,.threshold{stroke:#c3b48d;stroke-width:.5}.solid{stroke:#b9b2a4}.ground,.water,.courtyard{stroke:#9fb08c;stroke-width:.6}.pocket{stroke:#7a3f91;stroke-width:1.2;stroke-dasharray:2.5 2}.ghost{stroke:#b9b2a4;stroke-dasharray:3 3;stroke-width:.8}.flight{stroke:#7a5a1e}
+.tread{stroke:#c9a25a;stroke-width:.6;fill:none}.up{stroke:#7a2f12;stroke-width:1.5}.door{fill:#fffdf7;stroke:#4c463b;stroke-width:.8}.path{stroke:#8a7a52;stroke-width:1.8;stroke-dasharray:5 3;fill:none}.lead{stroke:#6b6353;stroke-width:.7;fill:none}.mark{fill:#1f7a61;stroke:#fffdf7;stroke-width:.7}
+</style>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#7a2f12"/></marker></defs>
+<rect width="100%" height="100%" fill="#faf6ec"/>
+<text x="12" y="26" class="h">Tower tops</text><text x="12" y="42" class="k" style="text-anchor:start">North at the top. You enter by the front doors</text><text x="12" y="55" class="k" style="text-anchor:start">at the left edge. Every floor is drawn in the same frame.</text>
+<svg x="8" y="66" width="374" height="679.0" viewBox="0 0 374 679.0" role="img" aria-label="Tower tops">
+<rect x="34.7" y="332.5" width="71.8" height="28.5" class="ghost" fill="none"/>
+<rect x="34.7" y="375.9" width="64.4" height="178.3" class="ghost" fill="none"/>
+<ellipse cx="314.6" cy="99.1" rx="22.3" ry="22.3" class="pocket" fill="#e7d3ee"/>
+<ellipse cx="21.1" cy="179.6" rx="16.1" ry="16.1" class="pocket" fill="#e7d3ee"/>
+<ellipse cx="333.1" cy="177.1" rx="16.1" ry="16.1" class="tower" fill="#cbd9e6"/>
+<ellipse cx="137.5" cy="19.8" rx="14.9" ry="14.9" class="tower" fill="#cbd9e6"/>
+<ellipse cx="49.5" cy="346.8" rx="14.9" ry="14.9" class="tower" fill="#cbd9e6"/>
+<ellipse cx="247.7" cy="661.3" rx="12.4" ry="12.4" class="tower" fill="#cbd9e6"/>
+<text x="247.7" y="665.1">Dumbledore</text>
+<text x="49.5" y="350.5">Astronomy Tower</text>
+<text x="137.5" y="23.6">Owlery</text>
+<text x="333.1" y="180.9">Divination</text>
+<text x="29.5" y="183.3">Ravenclaw</text>
+<text x="306.3" y="102.9">Gryffindor dormitories</text>
+</svg>
+<path d="M14 763.0h61.9" stroke="#2b261d" stroke-width="3"/><text x="14" y="759.0" class="k" style="text-anchor:start">0</text><text x="75.9" y="759.0" class="k">25 m</text><path d="M14 789.0H40" class="up" marker-end="url(#a)"/><text style="text-anchor:start" x="48" y="793.0" class="k">Stairs, arrow points up</text><circle cx="27" cy="807.0" r="2.6" class="door"/><text style="text-anchor:start" x="48" y="811.0" class="k">Door between two places</text><path d="M27 820.0l4 4l-4 4l-4 -4z" class="mark"/><text style="text-anchor:start" x="48" y="829.0" class="k">Something to know the place by</text><rect x="17" y="837.0" width="20" height="10" class="pocket" fill="#e7d3ee"/><text style="text-anchor:start" x="48" y="847.0" class="k">Own room: the door opens into a room of its own size</text>
+</svg>
