@@ -10,7 +10,7 @@
     "check": "node castle/app/tools/legs.mjs && node castle/app/tools/head.mjs && node castle/app/tools/slip.mjs",
     "build:inside": "node castle/app/tools/build.mjs",
     "build:outside": "node castle/outside/tools/page-f.mjs",
-    "build": "npm run check && npm run build:inside && npm run build:outside && node publish.mjs"
+    "build": "npm run check && npm run build:inside && node publish.mjs"
   },
   "dependencies": {
     "esbuild": "0.28.2",

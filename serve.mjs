@@ -1,7 +1,7 @@
 // npm start: serves site/ to this computer. npm start -- --phone: also to other devices on the same network, so a phone can open it.
 import http from 'node:http'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 const root = path.join(import.meta.dirname, 'site'), phone = process.argv.includes('--phone'), port = +process.env.PORT || 8080;
-const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.md': 'text/plain; charset=utf-8' };
+const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.md': 'text/plain; charset=utf-8', '.jpg': 'image/jpeg' };
 const server = http.createServer((req, res) => {
   let url; try { url = decodeURIComponent(req.url.split('?')[0]); } catch { res.writeHead(400); return res.end(); }
   let file = path.join(root, url);

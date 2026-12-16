@@ -50,7 +50,7 @@ The first visit takes about a minute to prepare. Later visits are much quicker.
 - **Mini map:** tap the small round map for the plan of every floor.
 - **Keyboard:** W A S D or the arrow keys, hold Shift to run, drag to look.
 
-Some things answer a touch: the telescopes, the brass planets, the pear. The front doors lead out to the grounds. There is also a separate page of the outside, with seven places to stand and three hours of the day.
+Some things answer a touch: the telescopes, the brass planets, the pear. The front doors lead out to the grounds.
 
 ## What is open
 
@@ -72,7 +72,7 @@ Some things answer a touch: the telescopes, the brass planets, the pear. The fro
 - **One map.** `castle/build_map.py` writes `castle/map.json`: 196 places and 213 links between them, in metres, each with the book and chapter it rests on. `castle/check.py` walks the map and fails if a door, a stair or a walk from the books does not fit.
 - **Drawn by code.** The page builds the castle from that map with [three.js](https://threejs.org), a piece at a time as you come near. Most stone and furniture, and all sound, are made by arithmetic. Most paintings on the walls are real ones, from museums.
 - **Finished rooms.** The Great Hall, the Room of Requirement, the Gryffindor common room with its two dormitories, and the headmaster's office have their own source in `hall/`. They are fitted into the castle when it is built. `castle/app/tools/rooms.json` lists the newer ones.
-- **The outside.** `castle/outside` has its own version of the map, with the lake and shore moved. Its light is worked out in advance and stored in the page.
+- **The outside.** `castle/outside` holds an earlier study of the grounds, with the lake and shore moved and three hours of the day. The grounds you walk in grew out of it. `npm run build:outside` still builds it, but it is not on the website.
 
 To build it again (Python 3 as well, for the map):
 
@@ -82,7 +82,7 @@ npm run map
 npm run build
 ```
 
-Working out the outside light again (`castle/outside/tools/bake-f.mjs`) and repainting the Fat Lady (`castle/app/tools/portrait.mjs`) also need Google Chrome.
+Working out that study's light again (`castle/outside/tools/bake-f.mjs`) and repainting the Fat Lady (`castle/app/tools/portrait.mjs`) also need Google Chrome.
 
 ## Credits
 
