@@ -45,6 +45,7 @@ The first visit takes about a minute to prepare. Later visits are much quicker.
 
 - **Thumb:** push the circle to walk, push further to run, and drag anywhere else to look.
 - **Take me:** choose a place from the list and it leads you there. Pause, or push the circle to take over.
+- **Broom:** out in the grounds, tap it to rise, push the circle to fly the way you look, and tap Land to come down. You can land on the Astronomy Tower and take off from it again.
 - **Double tap:** look at a stair or a corridor and tap twice to walk on that way. One tap on the floor walks to that spot.
 - **Mini map:** tap the small round map for the plan of every floor.
 - **Keyboard:** W A S D or the arrow keys, hold Shift to run, drag to look.

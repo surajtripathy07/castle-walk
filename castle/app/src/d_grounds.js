@@ -5,7 +5,7 @@ import { unpack, createFar } from './d_far.js';
 import { makeKit, propMaterial, STONE, WOOD, PLAIN, LIT, IRON, ROUGH } from './d_kit.js';
 import { PLAN, bare } from './d_where.js';
 import { inStands } from './d_lawns.js';
-import { places } from './d_places.js';
+import { places } from './d_places.js'; import { makeBroom } from './d_broom.js';
 
 export const DOOR = { z: .6, hw: 2.5, spring: 5.2, off: .798, top: 8.4 }; // the leaf plane and the clear opening, as in the Entrance Hall
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -73,7 +73,7 @@ export async function makeGrounds({ renderer, bytes, blocks = [], turn = async (
     if (PLAN.out(x, z)) return false; return true; };
   const tryMove = (x, z, ox, oz) => { if (G.free(x, z, ox, oz)) return [x, z]; if (G.free(ox, z, ox, oz)) return [ox, z]; if (G.free(x, oz, ox, oz)) return [x, oz]; const dx = x - ox, dz = z - oz; for (const a of [.9, -.9]) { const c = Math.cos(a) * .8, s = Math.sin(a) * .8, p = [ox + dx * c - dz * s, oz + dx * s + dz * c]; if (G.free(p[0], p[1], ox, oz)) return p; } return [ox, oz]; };
   // input: { f, s } wanted speed ahead and to the right in m/s, or { wx, wz } in the world's own axes; turn in radians a second.
-  G.step = (dt, inp = {}) => { G.time += dt; let wx, wz; if (inp.wx !== undefined) { wx = inp.wx; wz = inp.wz; } else { const f = inp.f || 0, s = inp.s || 0, sy = Math.sin(me.yaw), cy = Math.cos(me.yaw); wx = -sy * f + cy * s; wz = -cy * f - sy * s; }
+  G.step = (dt, inp = {}) => { if (G.fly?.on) return G.fly.step(dt, inp); G.time += dt; let wx, wz; if (inp.wx !== undefined) { wx = inp.wx; wz = inp.wz; } else { const f = inp.f || 0, s = inp.s || 0, sy = Math.sin(me.yaw), cy = Math.cos(me.yaw); wx = -sy * f + cy * s; wz = -cy * f - sy * s; }
     const k = 1 - Math.exp(-dt * 6); me.vx += (wx - me.vx) * k; me.vz += (wz - me.vz) * k; const n = Math.max(1, Math.ceil(Math.hypot(me.vx, me.vz) * dt / .25)); for (let i = 0; i < n; i++) [me.x, me.z] = tryMove(me.x + me.vx * dt / n, me.z + me.vz * dt / n, me.x, me.z);
     for (const p of G.zones) { const inz = p.in(me.x, me.z); if (inz && G.inside !== p) { G.inside = p; } else if (!inz && G.inside === p) G.inside = null; }
     const h = G.inside ? G.inside.floor(me.x, me.z) : G.groundAt(me.x, me.z, feet + .01); feet += (h - feet) * (1 - Math.exp(-dt * (h > feet ? 14 : 9))); if (Math.abs(h - feet) > 3) feet = h; me.y = feet + G.eye;
@@ -89,5 +89,6 @@ export async function makeGrounds({ renderer, bytes, blocks = [], turn = async (
   G.where = () => { let best = null, bd = 1e9; for (const n of PLAN.names) { const d = Math.hypot(me.x - n[2], me.z - n[3]) / n[4]; if (d < 1 && d < bd) { bd = d; best = n; } } return best; };
   G.memory = () => ({ tris: G.tris, mirror: [far.RT.width, far.RT.height] });
   G.dispose = () => { G.sound?.off(); far.S.traverse(o => { o.geometry?.dispose(); const m = o.material; if (m) for (const q of Array.isArray(m) ? m : [m]) { for (const u of Object.values(q.uniforms || {})) if (u.value?.isTexture) u.value.dispose(); q.map?.dispose(); q.dispose(); } }); far.RT.dispose(); far.T.dispose(); };
+  makeBroom({ G, far, still: () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches, setFeet: (v) => { feet = v; } });
   G.place(); return G;
 }
