@@ -48,18 +48,18 @@ The first visit takes about a minute to prepare. Later visits are much quicker.
 - **Broom:** out in the grounds, tap it to rise, push the circle to fly the way you look, and tap Land to come down. You can land on the Astronomy Tower and take off from it again.
 - **Double tap:** look at a stair or a corridor and tap twice to walk on that way. One tap on the floor walks to that spot.
 - **Mini map:** tap the small round map for the plan of every floor.
-- **Keyboard:** W A S D or the arrow keys, hold Shift to run, drag to look.
+- **Keyboard:** W A S D or the arrow keys, hold Shift to run, drag to look. On the broom, Space climbs and Shift sinks.
 
 Some things answer a touch: the telescopes, the brass planets, the pear. The front doors lead out to the grounds.
 
 ## What is open
 
-- **Take me** lists 70 places inside the castle. You can go into 61 of them, eight are things to look at, and one is still shut. Out in the grounds it lists 11 more.
+- **Take me** lists 70 places inside the castle. You can go into 61 of them, eight are things to look at, and one is still shut. Out in the grounds it lists 12 more.
 - **All four common rooms:** Gryffindor, with a dormitory up each stair; Ravenclaw, where the knocker asks a riddle; Hufflepuff; and Slytherin. The passwords and riddles are made up for this project.
 - **Rooms:** the Great Hall, the Kitchens, the library, the hospital wing, the headmaster's office, the teachers' rooms, the classrooms, the bathrooms, the Owlery, the Astronomy Tower and the Room of Requirement.
 - **Below the school:** the Chamber of Secrets, and the rooms under the trapdoor.
 - **Fifteen secret ways**, behind tapestries, panels, statues and a mirror. The ways that lead out of the school stop before the end.
-- **The grounds:** walk out of the front doors to the drive and the gates, the gamekeeper's cabin, two clearings in the Forest, the Whomping Willow, the beech by the lake, greenhouse three and the Quidditch pitch.
+- **The grounds:** walk out of the front doors to the drive and the gates, the gamekeeper's cabin, the boats in their harbour under the castle, two clearings in the Forest, the Whomping Willow, the beech by the lake, greenhouse three and the Quidditch pitch.
 - **Still shut:** the classroom where the mirror stood, and the door to the vegetable patch.
 - **Not built:** the people. Only one of the five moving stairs on the map moves. Hogsmeade, the station and the tunnel under the Willow are not built either.
 

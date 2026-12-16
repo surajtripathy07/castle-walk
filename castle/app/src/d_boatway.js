@@ -1,0 +1,7 @@
+// The line of the way down to the boats. Kept apart from the place itself so that the signpost's list can be read without loading any of it.
+// ---- The way down, by its bends: x, z. The first is the mouth.
+export const MOUTH = [130, 25], OUT = [-.5, .866]; const BEND = [MOUTH, [134, 18.07], [139.5, 8], [141, -4], [136, -15], [127.5, -22], [122.5, -32], [125, -44], [133.5, -52], [140, -61], [138, -73], [129.5, -80], [124, -89], [124, -100]];
+export const LINE = (() => { const o = [], n = BEND.length, p = (i) => i < 0 ? [2 * BEND[0][0] - BEND[1][0], 2 * BEND[0][1] - BEND[1][1]] : BEND[Math.min(n - 1, i)]; let s = 0; for (let i = 0; i < n - 1; i++) { const [a, b, c, d] = [p(i - 1), p(i), p(i + 1), p(i + 2)]; for (let k = 0; k < 24; k++) { const t = k / 24, q = [0, 1].map(e => .5 * (2 * b[e] + (c[e] - a[e]) * t + (2 * a[e] - 5 * b[e] + 4 * c[e] - d[e]) * t * t + (3 * b[e] - a[e] - 3 * c[e] + d[e]) * t ** 3)); if (o.length) s += Math.hypot(q[0] - o.at(-1)[0], q[1] - o.at(-1)[1]); o.push([...q, s]); } } const e = BEND[n - 1]; o.push([...e, s + Math.hypot(e[0] - o.at(-1)[0], e[1] - o.at(-1)[1])]); return o; })();
+export const LONG = LINE.at(-1)[2];
+// For the signpost: over the lawn to the mouth, then (from BELOW on) the points under the ground, to the shore.
+export const OVER = [[60, 40], [118, 44], [126, 31.9], [129, 26.7]], WAYDOWN = [...OVER, ...LINE.filter((_, i) => i % 8 === 0 && i < LINE.length - 1).map(q => [q[0], q[1]]), [124, -100], [124, -102.6]], BELOW = OVER.length + 1, LOOKOUT = -.17;
