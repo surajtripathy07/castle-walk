@@ -84,6 +84,10 @@ npm run build
 
 Working out that study's light again (`castle/outside/tools/bake-f.mjs`) and repainting the Fat Lady (`castle/app/tools/portrait.mjs`) also need Google Chrome.
 
+## Visits
+
+The website counts visits with Google Analytics: pages opened, how long the castle took to open, which places were reached, and errors. Nothing is counted when you run it yourself. Add `?notrack` to the address to be left out.
+
 ## Credits
 
 **Layout: [LukeGki](https://hogwartslukegki.wordpress.com/).** Parts of the room layout follow LukeGki's Hogwarts floor plans and research where the books leave it open. In `castle/map.json` those entries are marked `"cert": "FAN"`: 32 places, 19 links, 4 landmarks and 3 wall niches. Three of the places are hidden stairs, which are listed a second time under `hiddenWays`. None of LukeGki's images or text are here. That work is LukeGki's, all rights reserved. LukeGki is not affiliated with this project.
