@@ -1,0 +1,114 @@
+{
+ "id": "gryffindor",
+ "main": "src/main.js",
+ "geo": "src/geo.js",
+ "page": "src/index.template.html",
+ "assets": {
+  "rock_d": "src/inputs/rock_d.webp",
+  "rock_n": "src/inputs/rock_n.webp",
+  "wood_d": "src/inputs/wood_table_worn_d.webp",
+  "wood_n": "src/inputs/wood_table_worn_n.webp",
+  "floor_d": "src/inputs/floor_d.webp",
+  "floor_n": "src/inputs/floor_n.webp",
+  "cloth_n": "src/inputs/cloth_n.webp",
+  "wool_n": "src/inputs/wool_n.webp",
+  "vol": "src/inputs/vol.bin",
+  "floorMap": "src/inputs/floor.png"
+ },
+ "data": {
+  "floorMax": [
+   8.478550910949707,
+   0.10760456323623657,
+   0.1496765911579132,
+   0.04433678463101387
+  ]
+ },
+ "label": [
+  "The Gryffindor common room",
+  "A round tower room of squashy armchairs, a fire, and two stairs to the dormitories.",
+  "B1 c7"
+ ],
+ "door": {
+  "link": "k138",
+  "at": [
+   0,
+   0,
+   8
+  ],
+  "out": [
+   0,
+   1
+  ],
+  "w": 1.48,
+  "h": 2.28,
+  "sill": 0.8,
+  "shape": "hole",
+  "gate": true
+ },
+ "nodes": [
+  "gryffindor",
+  "boys_stair",
+  "girls_stair"
+ ],
+ "box": [
+  -10.75,
+  6.8,
+  -9.05,
+  8
+ ],
+ "hubs": {
+  "n": {
+   "hole": [
+    0,
+    0,
+    5.7
+   ],
+   "mid": [
+    0,
+    0,
+    0
+   ],
+   "girls": [
+    -5.11,
+    0,
+    2.95
+   ],
+   "boys": [
+    -4.891,
+    0,
+    -3.299
+   ]
+  },
+  "e": [
+   [
+    "hole",
+    "mid"
+   ],
+   [
+    "mid",
+    "girls"
+   ],
+   [
+    "mid",
+    "boys"
+   ]
+  ]
+ },
+ "stop": {
+  "at": [
+   0,
+   0,
+   1.6
+  ],
+  "face": [
+   6.8,
+   0.8,
+   0
+  ]
+ },
+ "joins": [
+  "boys",
+  "girls"
+ ],
+ "mb": 98
+}

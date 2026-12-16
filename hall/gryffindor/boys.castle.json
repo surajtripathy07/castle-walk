@@ -1,0 +1,95 @@
+{
+ "id": "boys",
+ "main": "src/dmain.js",
+ "geo": "src/dgeo.js",
+ "page": "src/index.template.html",
+ "alias": {
+  "./layout.js": "./dlayout.js",
+  "./scene.js": "./dscene.js"
+ },
+ "assets": {
+  "rock_d": "src/inputs/rock_d.webp",
+  "rock_n": "src/inputs/rock_n.webp",
+  "wood_d": "src/inputs/wood_table_worn_d.webp",
+  "wood_n": "src/inputs/wood_table_worn_n.webp",
+  "floor_d": "src/inputs/floor_d.webp",
+  "floor_n": "src/inputs/floor_n.webp",
+  "cloth_n": "src/inputs/cloth_n.webp",
+  "wool_n": "src/inputs/wool_n.webp",
+  "vol": "src/inputs/boys/vol.bin",
+  "floorMap": "src/inputs/boys/floor.png"
+ },
+ "data": {
+  "floorMax": [
+   0.007920592091977596,
+   0.25879693031311035,
+   0.008526599034667015,
+   0.02218238264322281
+  ]
+ },
+ "label": [
+  "Harry's dormitory",
+  "Five four-posters under the roof of the tower, one of them slashed.",
+  "B1 c7"
+ ],
+ "join": {
+  "to": "gryffindor",
+  "at": [
+   -9.699,
+   7.03,
+   -11.549
+  ],
+  "yaw": 0.326401
+ },
+ "nodes": [
+  "boys_dorm"
+ ],
+ "box": [
+  -4.6,
+  4.6,
+  -4.6,
+  8.55
+ ],
+ "hubs": {
+  "n": {
+   "door": [
+    0,
+    0,
+    3.8999999999999995
+   ],
+   "mid": [
+    0,
+    0,
+    0.3
+   ],
+   "bed": [
+    -1.944,
+    0,
+    2.393
+   ]
+  },
+  "e": [
+   [
+    "door",
+    "mid"
+   ],
+   [
+    "mid",
+    "bed"
+   ]
+  ]
+ },
+ "stop": {
+  "at": [
+   0,
+   0,
+   3.5999999999999996
+  ],
+  "face": [
+   0,
+   1.2,
+   -4.6
+  ]
+ },
+ "mb": 76.6
+}

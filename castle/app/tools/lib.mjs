@@ -15,7 +15,8 @@ export async function serve(roots, { net = null, cors = false } = {}) {
   await new Promise(r => srv.listen(0, '127.0.0.1', r)); return { st, base: `http://127.0.0.1:${srv.address().port}`, close: () => { srv.closeAllConnections(); srv.close(); } };
 }
 export const DESK = { viewport: { width: 1440, height: 900 } }, PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true };
-export const launch = () => chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--js-flags=--expose-gc'] });
+// Chrome 159 shrinks a phone-emulated frame that lives in its own process to a third of its width, so the frame is kept in the page's process.
+export const launch = () => chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--js-flags=--expose-gc', '--disable-site-isolation-trials'] });
 export async function open(br, sv, src, size, { cpu = 1 } = {}) {
   if (size.isMobile) src += (src.includes('#') ? ',' : '#') + 'dpr3'; /* a frame in its own process is not told the emulated pixel ratio */ const c = await br.newContext(size), p = await c.newPage(), bad = []; p.on('console', m => /error|warning/.test(m.type()) && bad.push(m.text().slice(0, 300))); p.on('pageerror', e => bad.push('PAGEERROR ' + e.message + (e.stack || '').slice(0, 400))); p.on('request', r => /^(http:\/\/127|data:|blob:)/.test(r.url()) || bad.push('EXTERNAL ' + r.url()));
   await p.goto(`${sv.base}/frame?src=${encodeURIComponent(src)}`); const f = p.frames().find(x => x !== p.mainFrame()); let s; try { s = await c.newCDPSession(f); } catch { s = await c.newCDPSession(p); } if (cpu > 1) await s.send('Emulation.setCPUThrottlingRate', { rate: cpu }); return { c, p, f, s, bad };

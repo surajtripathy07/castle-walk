@@ -1,0 +1,96 @@
+{
+ "id": "girls",
+ "main": "src/dmain.js",
+ "geo": "src/dgeo.js",
+ "page": "src/index.template.html",
+ "alias": {
+  "./layout.js": "./dlayout.js",
+  "./scene.js": "./dscene.js",
+  "./who.js": "./who-girls.js"
+ },
+ "assets": {
+  "rock_d": "src/inputs/rock_d.webp",
+  "rock_n": "src/inputs/rock_n.webp",
+  "wood_d": "src/inputs/wood_table_worn_d.webp",
+  "wood_n": "src/inputs/wood_table_worn_n.webp",
+  "floor_d": "src/inputs/floor_d.webp",
+  "floor_n": "src/inputs/floor_n.webp",
+  "cloth_n": "src/inputs/cloth_n.webp",
+  "wool_n": "src/inputs/wool_n.webp",
+  "vol": "src/inputs/girls/vol.bin",
+  "floorMap": "src/inputs/girls/floor.png"
+ },
+ "data": {
+  "floorMax": [
+   0.00792074017226696,
+   0.2510323226451874,
+   0.011010791175067425,
+   0.02192745730280876
+  ]
+ },
+ "label": [
+  "The girls' dormitory",
+  "Three four-posters hung in old gold, a window seat, and a ginger cat.",
+  "B3 c13"
+ ],
+ "join": {
+  "to": "gryffindor",
+  "at": [
+   -14.632,
+   7.03,
+   3.655
+  ],
+  "yaw": 1.443412
+ },
+ "nodes": [
+  "girls_dorm"
+ ],
+ "box": [
+  -4.6,
+  4.6,
+  -4.6,
+  8.55
+ ],
+ "hubs": {
+  "n": {
+   "door": [
+    0,
+    0,
+    3.8999999999999995
+   ],
+   "mid": [
+    0,
+    0,
+    0.1
+   ],
+   "bed": [
+    -2.95,
+    0,
+    0.896
+   ]
+  },
+  "e": [
+   [
+    "door",
+    "mid"
+   ],
+   [
+    "mid",
+    "bed"
+   ]
+  ]
+ },
+ "stop": {
+  "at": [
+   0,
+   0,
+   3.5999999999999996
+  ],
+  "face": [
+   0,
+   1.2,
+   -4.6
+  ]
+ },
+ "mb": 75
+}

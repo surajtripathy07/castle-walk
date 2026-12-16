@@ -1,0 +1,22 @@
+// Everything is synthesised here; nothing plays until the visitor asks for sound.
+export function makeSound() {
+  let c = null, out, on = false, noise, acc = 0; const V = { fireK: 0, whirr: 0, murmur: 0 };
+  const src = (gain, freq, type = 'lowpass', q = 1) => { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = noise; s.loop = true; f.type = type; f.frequency.value = freq; f.Q.value = q; g.gain.value = gain; s.connect(f); f.connect(g); g.connect(out); return { s, f, g }; };
+  const boot = () => { c = window.CASTLE_AUDIO ? window.CASTLE_AUDIO() : new (window.AudioContext || window.webkitAudioContext)(); out = c.createGain(); out.gain.value = 0; const len = c.sampleRate * 2.4 | 0, ir = c.createBuffer(2, len, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.4); } const rev = c.createConvolver(), wet = c.createGain(); rev.buffer = ir; wet.gain.value = .34; out.connect(c.destination); out.connect(rev); rev.connect(wet); wet.connect(c.destination);
+    noise = c.createBuffer(1, c.sampleRate * 6, c.sampleRate); const d = noise.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { b = b * .97 + (Math.random() * 2 - 1) * .1; d[i] = b; }
+    V.roar = src(0, 300); V.roar.s.start(); V.wind = src(0, 380); V.wind.s.start(); V.mur = src(0, 520, 'bandpass', 1.2); V.mur.s.start(); level(); };
+  const puff = (delay, len, peak, freq, type = 'lowpass', attack = .12) => { if (!on || !c) return; const t = c.currentTime + delay, r = src(0, freq, type); r.g.gain.setValueAtTime(.0001, t); r.g.gain.linearRampToValueAtTime(peak, t + len * attack); r.g.gain.exponentialRampToValueAtTime(.0006, t + len); r.s.start(t, Math.random() * 4); r.s.stop(t + len + .05); };
+  const tone = (delay, len, f0, f1, peak, type = 'sine') => { if (!on || !c) return; const t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(peak, t + len * .25); g.gain.exponentialRampToValueAtTime(.0005, t + len); o.connect(g); g.connect(out); o.start(t); o.stop(t + len + .05); };
+  const level = () => { if (!c) return; const t = c.currentTime; V.roar.g.gain.setTargetAtTime(.03 + .2 * V.fireK, t, .8); V.wind.g.gain.setTargetAtTime(.04, t, 1); V.mur.g.gain.setTargetAtTime(.5 * V.murmur, t, .08); };
+  return { prepare() {}, toggle() { try { if (!c) boot(); c.resume(); on = !on; out.gain.setTargetAtTime(on ? .8 : 0, c.currentTime, .3); } catch { on = false; } return on; },
+    set(fireK, whirr, murmur) { V.fireK = fireK; V.whirr = whirr; V.murmur = murmur; level(); },
+    // called every frame: the fire's crackle, the instruments' small noises, now and then a snore from a frame
+    tick(dt) { if (!on) return; acc += dt; if (acc < .07) return; acc = 0; const k = V.fireK; if (Math.random() < .5 * k + .02) puff(0, .03 + Math.random() * .05, (.2 + Math.random() * .7) * k, 1200 + Math.random() * 2500, 'bandpass', .05);
+      if (V.whirr > .1) { if (Math.random() < .25) puff(0, .02, .05, 5000 + Math.random() * 3000, 'highpass', .1); if (Math.random() < .02) tone(0, .5, 1900 + Math.random() * 900, 1500, .012); if (Math.random() < .012) puff(0, .5, .12, 900, 'bandpass', .3); }
+      if (Math.random() < .012) { puff(0, 1.1, .16, 170 + Math.random() * 60, 'lowpass', .7); puff(1.3, .9, .08, 420, 'bandpass', .3); } },
+    flare() { puff(0, 1.2, .9, 500, 'lowpass', .1); for (let i = 0; i < 12; i++) puff(Math.random() * .8, .04, .8, 2500, 'bandpass', .05); },
+    step: () => puff(0, .14, .22, 240, 'lowpass', .05), knock: () => { puff(0, .16, 1.3, 190, 'lowpass', .02); puff(0, .05, .5, 1500, 'bandpass', .02); }, thud: () => puff(0, .4, 1.2, 120, 'lowpass', .03), creak: () => { puff(0, 1.6, .22, 640, 'bandpass', .4); tone(0, 1.4, 210, 160, .03, 'sawtooth'); },
+    // one soft note of phoenix song
+    phoenix() { [[0, 660, 880], [.5, 880, 990], [1.05, 990, 740]].forEach(([d, a, b]) => { tone(d, 1.3, a, b, .07); tone(d, 1.3, a * 2.005, b * 2, .02); }); },
+    pens: (open) => { tone(0, 2.2, open ? 500 : 900, open ? 1300 : 420, .035); puff(0, 2.4, .2, 3200, 'bandpass', .5); }, glass: () => tone(0, .9, 2400, 2300, .03), chime: () => tone(0, 1.2, 1320, 1300, .035) };
+}

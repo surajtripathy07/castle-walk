@@ -1,5 +1,5 @@
 // Counts every byte WebGL is asked to hold, by wrapping the calls that allocate. Nominal sizes: drivers add padding, tile memory may save some of the MSAA.
-const BPP = { 0x8058: 4, 0x8C43: 4, 0x8051: 4, 0x1908: 4, 0x1907: 4, 0x8229: 1, 0x822B: 2, 0x8057: 2, 0x822D: 2, 0x822F: 4, 0x822E: 4, 0x8230: 8, 0x881A: 8, 0x8814: 16, 0x8C3A: 4, 0x8059: 4, 0x81A5: 2, 0x81A6: 4, 0x8CAC: 4, 0x88F0: 4, 0x8CAD: 8, 0x8D62: 2, 0x8D48: 1 };
+const BPP = { 0x8058: 4, 0x8C43: 4, 0x8051: 4, 0x1908: 4, 0x1907: 4, 0x8229: 1, 0x822B: 2, 0x8057: 2, 0x822D: 2, 0x822F: 4, 0x822E: 4, 0x8230: 8, 0x881A: 8, 0x8814: 16, 0x8C3A: 4, 0x8059: 4, 0x81A5: 2, 0x81A6: 4, 0x8CAC: 4, 0x88F0: 4, 0x8CAD: 8, 0x8D62: 2, 0x8D48: 1, 0x9274: .5 };
 export function trackGL(gl) {
   const tex = new Map(), buf = new Map(), rb = new Map(), bound = new Map(), bb = new Map(); let unit = 0, curRb = null; const S = { tex: 0, buf: 0, rb: 0, peak: 0, unknown: new Set() };
   const top = () => { const t = S.tex + S.buf + S.rb; if (t > S.peak) S.peak = t; }, set = (m, k, key, n) => { if (!k) return; S[key] += n - (m.get(k) || 0); m.set(k, n); top(); }, bpp = (f) => { if (!(f in BPP)) S.unknown.add(f.toString(16)); return BPP[f] || 4; };

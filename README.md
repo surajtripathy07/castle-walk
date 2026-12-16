@@ -19,7 +19,11 @@ Each picture links to a sharper video.
 | [![The Room of Requirement](media/room-of-requirement.gif)](media/room-of-requirement.mp4)<br>The Room of Requirement | [![Through the round hole](media/gryffindor.gif)](media/gryffindor.mp4)<br>Through the round hole to the Gryffindor common room | [![The headmaster's office](media/headmaster.gif)](media/headmaster.mp4)<br>A knock, and into the headmaster's office |
 | [![The snake tap](media/snake-tap.gif)](media/snake-tap.mp4)<br>The tap with the snake, in Moaning Myrtle's bathroom | [![The screaming book](media/library-book.gif)](media/library-book.mp4)<br>The book that screams, in the library | [Great Hall as a video](media/great-hall.mp4) |
 
-The recordings come from the pages themselves at phone size, drawn frame by frame. The flight over the castle and the boat crossing are sped up.
+| | | | |
+|---|---|---|---|
+| ![The front of the castle at night](media/castle-front.jpg)<br>The front of the castle, from the drive | ![The Ravenclaw common room](media/ravenclaw.jpg)<br>The Ravenclaw common room | ![Potions](media/potions.jpg)<br>Potions, in the dungeons | ![Fawkes on his perch](media/fawkes.jpg)<br>Fawkes, in the headmaster's office |
+
+The recordings show an earlier build, so some rooms look different now. They come from the pages themselves at phone size, drawn frame by frame. The flight over the castle and the boat crossing are sped up.
 
 ## Run it
 
@@ -45,14 +49,18 @@ The first visit takes about a minute to prepare. Later visits are much quicker.
 - **Mini map:** tap the small round map for the plan of every floor.
 - **Keyboard:** W A S D or the arrow keys, hold Shift to run, drag to look.
 
-Some things answer a touch: the telescopes, the brass planets, the pear. The outside is a page of its own, with seven places to stand and three hours of the day.
+Some things answer a touch: the telescopes, the brass planets, the pear. The front doors lead out to the grounds. There is also a separate page of the outside, with seven places to stand and three hours of the day.
 
 ## What is open
 
-- **You can go in:** the Entrance Hall, Great Hall, Kitchens, Room of Requirement, Divination, Astronomy Tower, Owlery, courtyard, battlements, trophy room, gallery of armour, the dungeon passage, and the stairs and corridors of all seven floors. The Owlery and the trophy room are still bare.
-- **Behind a word or a touch:** the Gryffindor common room, through the round hole behind the Fat Lady; the headmaster's office, past the gargoyle and up the moving stair; Moaning Myrtle's bathroom, with the snake on one tap; the library, where one book screams. The passwords are made up for this project.
-- **Still shut:** the Ravenclaw, Hufflepuff and Slytherin common rooms, the hospital wing, the prefects' bathroom, the classrooms and the teachers' rooms. Their doors stand in the right corridors and do not open. The dormitories and their stair are not built.
-- **Not built:** the secret ways behind tapestries, the passages that lead out of the castle, and the people. You cannot walk from the inside to the outside page.
+- **Take me** lists 70 places inside the castle. You can go into 61 of them, eight are things to look at, and one is still shut. Out in the grounds it lists 11 more.
+- **All four common rooms:** Gryffindor, with a dormitory up each stair; Ravenclaw, where the knocker asks a riddle; Hufflepuff; and Slytherin. The passwords and riddles are made up for this project.
+- **Rooms:** the Great Hall, the Kitchens, the library, the hospital wing, the headmaster's office, the teachers' rooms, the classrooms, the bathrooms, the Owlery, the Astronomy Tower and the Room of Requirement.
+- **Below the school:** the Chamber of Secrets, and the rooms under the trapdoor.
+- **Fifteen secret ways**, behind tapestries, panels, statues and a mirror. The ways that lead out of the school stop before the end.
+- **The grounds:** walk out of the front doors to the drive and the gates, the gamekeeper's cabin, two clearings in the Forest, the Whomping Willow, the beech by the lake, greenhouse three and the Quidditch pitch.
+- **Still shut:** the classroom where the mirror stood, and the door to the vegetable patch.
+- **Not built:** the people. Only one of the five moving stairs on the map moves. Hogsmeade, the station and the tunnel under the Willow are not built either.
 
 ## Maps
 
@@ -61,8 +69,8 @@ Some things answer a touch: the telescopes, the brass planets, the pear. The out
 ## How it is made
 
 - **One map.** `castle/build_map.py` writes `castle/map.json`: 196 places and 213 links between them, in metres, each with the book and chapter it rests on. `castle/check.py` walks the map and fails if a door, a stair or a walk from the books does not fit.
-- **Drawn by code.** The page builds the castle from that map with [three.js](https://threejs.org), a piece at a time as you come near. Most stone, furniture, paintings and all sound are made by arithmetic.
-- **Two finished rooms.** The Great Hall and the Room of Requirement have their own source in `hall/` and are fitted into the castle when it is built.
+- **Drawn by code.** The page builds the castle from that map with [three.js](https://threejs.org), a piece at a time as you come near. Most stone and furniture, and all sound, are made by arithmetic. Most paintings on the walls are real ones, from museums.
+- **Finished rooms.** The Great Hall, the Room of Requirement, the Gryffindor common room with its two dormitories, and the headmaster's office have their own source in `hall/`. They are fitted into the castle when it is built. `castle/app/tools/rooms.json` lists the newer ones.
 - **The outside.** `castle/outside` has its own version of the map, with the lake and shore moved. Its light is worked out in advance and stored in the page.
 
 To build it again (Python 3 as well, for the map):
@@ -87,8 +95,11 @@ Working out the outside light again (`castle/outside/tools/bake-f.mjs`) and repa
 |---|---|---|
 | three.js | [mrdoob/three.js](https://github.com/mrdoob/three.js) | MIT |
 | Star positions | [d3-celestial](https://github.com/ofrohn/d3-celestial) by Olaf Frohn | BSD 3-Clause |
-| Nine surface textures and the Milky Way photograph | [Poly Haven](https://polyhaven.com) | CC0 |
+| Thirteen surface textures and the Milky Way photograph | [Poly Haven](https://polyhaven.com) | CC0 |
 | The stag, reduced to points of light | [Quaternius](https://poly.pizza/m/tQdzbZ1Cmw) | CC0 |
+| 124 paintings on the castle walls | [Cleveland Museum of Art](https://www.clevelandart.org/open-access) | CC0 |
+| 30 portraits in the headmaster's office | [The Metropolitan Museum of Art](https://www.metmuseum.org/about-the-met/policies-and-documents/open-access) | CC0 |
+| Six paintings, by Franz Xaver Winterhalter, Joshua Reynolds, Thomas Duncan, Amélie Lundahl and Eduard von Grützner (two) | [Wikimedia Commons](https://commons.wikimedia.org) | Public domain |
 
 [THIRD_PARTY.md](THIRD_PARTY.md) lists every file, its author and the licence texts.
 

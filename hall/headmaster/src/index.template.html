@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>The headmaster’s office</title><link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--ink:#e9e2d2;--dim:#a9a393}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#040306;overflow:hidden;color:var(--ink);font:16px/1.4 "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+canvas{position:fixed;inset:0;display:block;touch-action:none;cursor:grab;outline:0}canvas:active{cursor:grabbing}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0 14px;min-height:44px}button:focus-visible{outline:2px solid #f0b060;outline-offset:-2px;border-radius:3px}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:#040306;transition:opacity 1.8s .1s,visibility 0s 2s;z-index:5}#load.gone{opacity:0;visibility:hidden;pointer-events:none}
+#track{width:180px;height:1px;background:#3a2c27}#bar{height:1px;background:#f0b060;transform:scaleX(0);transform-origin:left;transition:transform .3s}.failed #track{display:none}#loadmsg{margin:0;color:var(--dim);text-align:center;max-width:30ch}
+#ui{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));font-size:.94rem;text-shadow:0 0 8px #000,0 1px 2px #000;display:flex}#ui button{color:var(--dim)}#ui button:hover,#ui button[aria-pressed=true]{color:#ffd7a0}#cast{display:none}.free #cast{display:block}
+#hint{position:fixed;left:max(22px,env(safe-area-inset-left));bottom:max(23px,calc(env(safe-area-inset-bottom) + 11px));margin:0;color:var(--dim);font-size:.94rem;opacity:0;transition:opacity 1.4s;text-shadow:0 0 8px #000,0 1px 2px #000;pointer-events:none}.free #hint{opacity:1}.free #hint.gone{opacity:0}
+#swipe{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));width:190px;height:40px;margin-left:-95px;pointer-events:none;opacity:0;transition:opacity 1.2s}#swipe.on{opacity:1}
+#swipe i{position:absolute;top:8px;left:0;width:24px;height:24px;border-radius:50%;background:radial-gradient(#ffe9c8 0 18%,#ffb86088 42%,#ffb86000 72%);animation:sw 3.4s cubic-bezier(.55,0,.35,1) infinite}#swipe i+i{opacity:.4;animation-delay:.07s}#swipe i+i+i{opacity:.2;animation-delay:.14s}
+@keyframes sw{0%,6%{transform:translateX(0)}46%,56%{transform:translateX(166px)}96%,100%{transform:translateX(0)}}#swipe.press i{left:83px;animation:pr 2.2s ease-in-out infinite}@keyframes pr{0%,100%{transform:scale(.7);opacity:.35}50%{transform:scale(1.9);opacity:1}}
+#stick{position:fixed;left:50%;margin-left:-48px;bottom:calc(62px + env(safe-area-inset-bottom));width:96px;height:96px;border-radius:50%;border:1px solid #f0dfc44d;background:#0000002e;touch-action:none;display:none}#knob{position:absolute;inset:29px;border-radius:50%;background:#f0dfc43d;pointer-events:none}
+@media (pointer:coarse){.free #stick{display:block}#hint{display:none}#ui{left:8px;right:8px;justify-content:space-between}}@media (prefers-reduced-motion:reduce){#swipe i{animation-duration:6s}}
+#cap{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(178px + env(safe-area-inset-bottom));width:min(34ch,86vw);margin:0;text-align:center;font-style:italic;color:var(--ink);text-shadow:0 0 10px #000,0 0 3px #000,0 1px 2px #000;opacity:0;transition:opacity 1.2s;pointer-events:none}#cap.on{opacity:.92}@media (pointer:fine){#cap{bottom:60px}}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.shot #load,.shot #ui,.shot #hint,.shot #stick,.shot #swipe,.shot #cap{display:none!important}
+</style></head><body>
+<canvas id="view" tabindex="0" role="application" aria-label="At the top of a winding stone stair, before a closed oak door with a brass knocker. Press W or the up arrow to knock."></canvas>
+<p id="say" class="sr" aria-live="polite"></p><p id="cap" aria-hidden="true"></p>
+<div id="load"><p id="loadmsg" role="status">Rising up the stair</p><div id="track"><div id="bar"></div></div></div>
+<div id="swipe" aria-hidden="true"><i></i><i></i><i></i></div>
+<p id="hint">Drag to look. W A S D to walk. Tap things.</p>
+<div id="stick" aria-hidden="true"><div id="knob"></div></div>
+<div id="ui"><button id="sound" aria-pressed="false">Sound off</button></div>
+<script>window.ROOM_MANIFEST=__MANIFEST__</script><script src="room.js"></script>
+</body></html>
