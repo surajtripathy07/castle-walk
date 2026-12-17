@@ -1,4 +1,4 @@
 // What the build hands the grounds: the castle's ground-floor footprint from the map, and the four baked files as base64.
 import fs from 'node:fs'; import path from 'node:path'; const art = path.join(import.meta.dirname, '..', 'art');
 export const blocksOf = (map) => map.nodes.filter(n => n.space !== 'pocket' && n.level !== -9 && n.level >= 0 && !['ground', 'water', 'courtyard', 'cave'].includes(n.kind) && n.bounds.y0 < 3 && n.bounds.y1 > 0).map(n => [n.bounds.x0 - 1.8, n.bounds.x1 + 1.8, n.bounds.z0 - 1.8, n.bounds.z1 + 1.8].map(v => +v.toFixed(2)));
-export const artOf = (dir = art) => Object.fromEntries([['castleGeo', 'castle.geo'], ['castleLight', 'castle.webp'], ['landGeo', 'land-low.geo'], ['landLight', 'land-low.webp']].map(([k, f]) => [k, fs.readFileSync(`${dir}/d_${f}`).toString('base64')]));
+export const artOf = (dir = art) => Object.fromEntries([['castleGeo', 'castle.geo'], ['castleLight', 'castle.webp'], ['landGeo', 'land-low.geo'], ['landLight', 'land-low.webp'], ['stone', 'w_stone.webp'], ['turf', 'w_grass.webp'], ['floor', 'w_floor.webp']].map(([k, f]) => [k, fs.readFileSync(`${dir}/d_${f}`).toString('base64')]));

@@ -22,6 +22,17 @@ These files and libraries are other people's work and keep their own licences. T
 | Velour Velvet, by colormass and Rico Cilliers | `hall/gryffindor` and `hall/headmaster`, in `src/inputs/cloth_n.webp` | https://polyhaven.com/a/velour_velvet | CC0 1.0 |
 | Leather Red 02, by Rob Tuytel | `hall/gryffindor` and `hall/headmaster`, in `src/inputs/cloth_n.webp`, beside the velvet | https://polyhaven.com/a/leather_red_02 | CC0 1.0 |
 | Caban, by colormass and Rico Cilliers | `hall/gryffindor/src/inputs/wool_n.webp` | https://polyhaven.com/a/caban | CC0 1.0 |
+| Castle Wall Variation, by Rob Tuytel | `castle/app/art/d_w_stone.webp`, and the inside page built from it | https://polyhaven.com/a/castle_wall_varriation | CC0 1.0 |
+| Grass004, by ambientCG (Lennart Demes) | `castle/app/art/d_w_grass.webp`, and the inside page built from it | https://ambientcg.com/a/Grass004 | CC0 1.0 |
+| Forest Leaves 04, by Rob Tuytel | `castle/app/art/d_w_floor.webp`, and the inside page built from it | https://polyhaven.com/a/forest_leaves_04 | CC0 1.0 |
+| Leaf Set 016, by ambientCG (Lennart Demes) | `castle/app/art/t_leaf.webp`, and the inside page built from it | https://ambientcg.com/a/LeafSet016 | CC0 1.0 |
+| Leaf Set 019, by ambientCG (Lennart Demes) | `castle/app/art/t_leaf.webp`, and the inside page built from it | https://ambientcg.com/a/LeafSet019 | CC0 1.0 |
+| Leaf Set 005, by ambientCG (Lennart Demes) | `castle/app/art/t_leaf.webp`, and the inside page built from it | https://ambientcg.com/a/LeafSet005 | CC0 1.0 |
+| Pine Needles 001, by ambientCG (Lennart Demes) | `castle/app/art/t_leaf.webp`, and the inside page built from it | https://ambientcg.com/a/PineNeedles001 | CC0 1.0 |
+| Fern 02, by Rob Tuytel and Rico Cilliers | `castle/app/art/t_leaf.webp`, and the inside page built from it | https://polyhaven.com/a/fern_02 | CC0 1.0 |
+| Pine Bark, by Dimitrios Savva | `castle/app/art/t_bark.webp`, and the inside page built from it | https://polyhaven.com/a/pine_bark | CC0 1.0 |
+| Jolcham Oak Bark 01, by Charlotte Baglioni | `castle/app/art/t_bark.webp`, and the inside page built from it | https://polyhaven.com/a/jolcham_oak_bark_01 | CC0 1.0 |
+| Bark Willow, by Dario Barresi and Dimitrios Savva | `castle/app/art/t_bark.webp`, and the inside page built from it | https://polyhaven.com/a/bark_willow | CC0 1.0 |
 | Stag, by Quaternius | `hall/requirement/src/inputs/stag.json`, reduced to points of light and movement | https://poly.pizza/m/tQdzbZ1Cmw | CC0 1.0 |
 | 124 paintings from the Cleveland Museum of Art and six from Wikimedia Commons | `castle/app/art/gallery.etc`, one packed picture file | listed under [The paintings](#the-paintings) | CC0 1.0 and public domain |
 | 30 portraits from The Metropolitan Museum of Art | `hall/headmaster/src/inputs/paint.webp` | listed under [The paintings](#the-paintings) | CC0 1.0 |

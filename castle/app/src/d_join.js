@@ -49,7 +49,7 @@ export function join(E) {
   const build = async () => { J.state = 'building'; const t = performance.now(); let t0 = t, spare = 300; J.slices = [];
     // Each stretch of work between two turns is timed: none may hold a frame.
     const turn = async (l) => { J.slices.push([l, Math.round(performance.now() - t0), Math.round(performance.now())]); await E.turn(l); while (total() > 224 && spare-- > 0) await E.turn('grounds: waits for room'); /* what the castle lets go of must be gone before more is sent */ t0 = performance.now(); };
-    try { const D = E.data(); await turn('grounds: data'); const B = {}; for (const k of ['castleGeo', 'castleLight', 'landGeo', 'landLight']) { B[k] = await bytes(D[k], turn); await turn('grounds: bytes ' + k); } G = await makeGrounds({ renderer, bytes: B, blocks: E.blocks, turn, small: E.small });
+    try { const D = E.data(); await turn('grounds: data'); const B = {}; for (const k of ['castleGeo', 'castleLight', 'landGeo', 'landLight', 'stone', 'turf', 'floor']) { B[k] = await bytes(D[k], turn); await turn('grounds: bytes ' + k); } G = await makeGrounds({ renderer, bytes: B, blocks: E.blocks, turn, small: E.small });
       G.setView(cam.fov, cam.aspect); G.resize(size.w, size.h, size.pr); G.enter({ x: 0, z: 8, yaw: 0, pitch: 0, vx: 0, vz: 0 }); await turn('grounds: placed');
       // Programs are made off the frame where the device can; then each thing is sent to the graphics card on a turn of its own, drawn alone into one pixel.
       { const things = [], rt = E.tiny, FS = G.far.S; FS.traverse(o => { if (o.isMesh || o.isPoints || o.isSprite || o.isLine) things.push(o); });
