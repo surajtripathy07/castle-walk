@@ -61,11 +61,13 @@ Some things answer a touch: the telescopes, the brass planets, the pear. The fro
 - **Fifteen secret ways**, behind tapestries, panels, statues and a mirror. The ways that lead out of the school stop before the end.
 - **The grounds:** walk out of the front doors to the drive and the gates, the gamekeeper's cabin, the boats in their harbour under the castle, two clearings in the Forest, the Whomping Willow, the beech by the lake, greenhouse three and the Quidditch pitch.
 - **Still shut:** the classroom where the mirror stood, and the door to the vegetable patch.
-- **Not built:** the people. Only one of the five moving stairs on the map moves. Hogsmeade, the station and the tunnel under the Willow are not built either.
+- **Night, morning and dusk:** the round button at the top left picks the hour, or lets it turn by itself. The rooms and the views from the windows follow it.
+- **Signs of life:** ghosts, Peeves, the caretaker's cat, owls in the Owlery, suits of armour that stir, and portraits that breathe and blink.
+- **Not built:** the students and teachers. Only one of the five moving stairs on the map moves. The station and the village stand across the lake, but only to look at. The tunnel under the Willow isn't built.
 
 ## Maps
 
-[maps/](maps/README.md) holds the plans: [one sheet per floor](maps/README.md#inside-one-plan-per-floor), drawn from the same map the walk uses, and [the grounds and the country round them](maps/grounds-plan.svg), with [the reasoning behind each position](maps/GROUNDS.md). Outside the grounds, the station, Hogsmeade, the lane and the deep Forest aren't built yet. Most positions across the lake are our own guesses.
+[maps/](maps/README.md) holds the plans: [one sheet per floor](maps/README.md#inside-one-plan-per-floor), drawn from the same map the walk uses, and [the grounds and the country round them](maps/grounds-plan.svg), with [the reasoning behind each position](maps/GROUNDS.md). Outside the grounds, the station, Hogsmeade and the lane are only scenery so far. Most positions across the lake are our own guesses.
 
 ## How it is made
 

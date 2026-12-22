@@ -1,0 +1,93 @@
+// The far shore, as scenery: the station and its platform, the path down to the boats, the village along its one street, the Shack above it, and the lane up to the gates.
+// Nothing here is solid and the broom's floor does not know it: the broom is turned back on this side some 800 m out (d_broom.js), so the nearest of it is seen from some 50 m and most of it from 100 m and more.
+// Where things stand follows castle/outside/GROUNDS.md by bearing and order, not by its metres: that plan's lake is wider than the one built, so its own spots lie inside the mountains here.
+// The built land has one place that fits every line of the plan: a low valley 920 to 940 m south of the doors, between the near hills and the mountains' foot, open to the lake at its east end.
+import { STONE, WOOD, PLAIN, LIT, ROUGH } from './d_kit.js'; import { PLAN } from './d_where.js'; import { GATE } from './d_lawns.js'; import { hsh } from './h_kit.js';
+
+export const SHORE = {
+  station: [908, -246], landing: [851, -269],
+  pathDown: [[897, -259], [889, -287], [868, -292], [851, -269]],
+  rail: [[1250, -112], [1140, -120], [1040, -150], [962, -198], [884, -267]],
+  yard: [[902, -238], [908, -205], [917, -172], [925, -140]],
+  street: [[925, -140], [932, -60], [934, 20], [930, 100], [926, 180], [920, 250], [912, 300]],
+  side: [[929, 128], [958, 122], [985, 134]],
+  shack: [932, 396], shackWay: [[906, 340], [918, 372], [930, 388]],
+  lane: [[912, 300], [892, 344], [862, 372], [842, 430], [800, 500], [742, 558], [650, 608], [540, 640], [420, 640], [300, 655], [180, 640], [60, 615], [-60, 585], [-170, 545], [-262, 488]],
+};
+
+export async function shore({ G, far, KO, g0, turn = async () => { } }) {
+  const L = far.head.level, mount = far.head.mountAt || (() => -1e9), S = SHORE; let h = (x, z) => { const a = g0(x, z); return Math.max(a > L + .05 ? a : -1e9, mount(x, z), L); };
+  const len = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+  // ---- The mountain's foot. It is painted as bare rock for a ring that was only ever far off; under the station and the village it is now seen from 50 to 150 m, so turf is laid over it there, browning to heath upward and at both ends.
+  // Each corner takes the highest ground within half a cell of it, so the sheet's own ridges never cut up through the turf; everything built here then stands on the turf, not on the sheet.
+  const TX = 796, TZ = -340, TS = 10, TN = [22, 78], TW = TN[0] + 1, TH = [], TOK = [], h0 = h;
+  { const top = (x, z) => { const a = g0(x, z), m = mount(x, z); return m > L - 1.5 && m >= (a > L + .05 ? a : -1e9); }, P = [], N = [], C = [], I = [], ok = [], fd = [], GRASS = [.08, .088, .04], ROCK = [.085, .078, .046], SHINGLE = [.11, .108, .1], cl = (v) => Math.min(1, Math.max(0, v));
+    for (let j = 0; j <= TN[1]; j++) for (let i = 0; i <= TN[0]; i++) { const x = TX + i * TS, z = TZ + j * TS; let y = -1e9; for (const u of [-1, 0, 1]) for (const v of [-1, 0, 1]) y = Math.max(y, h0(x + u * TS / 2, z + v * TS / 2)); const e = 5, n = [h0(x - e, z) - h0(x + e, z), 2 * e, h0(x, z - e) - h0(x, z + e)], l = Math.hypot(...n), f = Math.max(cl((y - (L + 30 + 24 * hsh(i >> 1, j >> 1))) / 40), cl((TZ + 70 - z) / 70), cl((z - (TZ + TN[1] * TS - 70)) / 70)), k = .85 + .3 * hsh(i * 31 + j, 5); ok.push(top(x, z) ? 1 : mount(x, z) < L - 1.5 && !(g0(x, z) > L + .05) ? -1 : 0); fd.push(f); const yy = ok.at(-1) < 0 ? L - .6 /* out in the water the sheet goes under it, so the shingle runs down into the lake */ : y + .3 - 14 * cl((f - .7) / .3); /* where it fades the turf sinks into the slope, so it ends along the slope's own folds and not along the cells */ TH.push(yy); P.push([x, yy, z]); N.push(n.map(v => v / l)); C.push(ok.at(-1) < 0 ? SHINGLE : GRASS.map((g, q) => (g + (ROCK[q] - g) * f * f) * k)); }
+    for (let j = 0; j < TN[1]; j++) for (let i = 0; i < TN[0]; i++) { const o = j * TW + i, c = [o, o + 1, o + TW, o + TW + 1], on = c.some(q => ok[q] > 0) && !c.every(q => fd[q] >= 1); TOK.push(on); if (on) I.push(o, o + TW, o + 1, o + 1, o + TW, o + TW + 1); }
+    KO.mesh(P, N, C, PLAIN, I); await turn('shore: turf'); }
+  const onTurf = (x, z) => { const i = Math.floor((x - TX) / TS), j = Math.floor((z - TZ) / TS); return i >= 0 && j >= 0 && i < TN[0] && j < TN[1] && TOK[j * TN[0] + i] ? [i, j] : null; };
+  h = (x, z) => { const c = onTurf(x, z); if (!c) return h0(x, z); const [i, j] = c, u = (x - TX) / TS - i, v = (z - TZ) / TS - j, o = j * TW + i; return Math.max(h0(x, z), (TH[o] * (1 - u) + TH[o + 1] * u) * (1 - v) + (TH[o + TW] * (1 - u) + TH[o + TW + 1] * u) * v); };
+  // A way laid over the ground as it is drawn: corners every few metres, each at the height of the sheet under it, lifted clear of it.
+  const walk = (pts, step) => { const out = [pts[0]]; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], n = Math.max(1, Math.round(len(a, b) / step)); for (let k = 1; k <= n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); } return out; };
+  const round = (pts) => { let p = pts; for (let r = 0; r < 2; r++) { const q = [p[0]]; for (let i = 0; i < p.length - 1; i++) { const a = p[i], b = p[i + 1]; q.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } q.push(p.at(-1)); p = q; } return p; };
+  const laid = [], built = [];
+  const way = (pts, half, col, { lift = .55, off = 0, step = 5, kind = PLAIN, wob = 0 } = {}) => { const P = walk(round(pts), step); let prev = null; for (let i = 0; i < P.length; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = len(a, b) || 1, n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], w = half * (1 + wob * (hsh(i, 7) - .5)), c = [P[i][0] + n[0] * off, P[i][1] + n[1] * off], A = (laid.push([c[0], c[1], w]), 0) || [c[0] + n[0] * w, 0, c[1] + n[1] * w], B = [c[0] - n[0] * w, 0, c[1] - n[1] * w]; A[1] = h(A[0], A[2]) + lift; B[1] = h(B[0], B[2]) + lift; if (prev) KO.quad(prev[0], prev[1], B, A, col.map(e => e * (.9 + .2 * hsh(i, 3))), kind, [0, 1, 0]); prev = [A, B]; } };
+  const EARTH = [.1, .088, .07], GRAVEL = [.115, .112, .104];
+
+  // ---- One house. It stands level on a stone foot that goes down to the lowest ground under it; the ridge runs along its length.
+  const THATCH = [[.105, .092, .058], [.085, .078, .052], [.12, .1, .062]], WALLS = [[.115, .11, .1], [.09, .087, .08], [.08, .07, .058], [.1, .09, .075]];
+  const house = (cx, cz, a, w, d, wall, sd, { floors = 1, roof = null, lit = .45, door = true, chimney = true, boarded = false, wcol = null, sag = 0 } = {}) => {
+    const co = Math.cos(a), si = Math.sin(a), at = (x, z) => [cx + x * co + z * si, cz - x * si + z * co], cs = [[-w, -d], [w, -d], [w, d], [-w, d]].map(([x, z]) => h(...at(x / 2, z / 2))), lo = Math.min(...cs), y = Math.max(...cs) + .15, top = y + wall * floors, rc = roof || THATCH[Math.floor(hsh(sd, 1) * 3)], wc = wcol || WALLS[Math.floor(hsh(sd, 2) * 4)], P = (x, yy, z) => { const q = at(x, z); return [q[0], yy, q[1]]; }, N = (x, z) => [x * co + z * si, 0, -x * si + z * co];
+    built.push([cx, cz, Math.hypot(w, d) / 2]); KO.obox(cx, cz, w / 2, d / 2, lo - 1.2, top, a, wc, boarded ? WOOD : STONE, 'yY');
+    const ov = .55, rh = d * (roof ? .42 : .6), X = w / 2 + ov * .6, Z = d / 2 + ov, e = top - .25, rj = top + rh, dip = (x) => rj - sag * (1 - (x / X) * (x / X));
+    for (const s of [-1, 1]) { const nn = (() => { const l = Math.hypot(rh, Z); const q = N(0, s * rh / l); return [q[0], Z / l, q[2]]; })(); KO.quad(P(-X, e, s * Z), P(X, e, s * Z), P(X, dip(X), 0), P(-X, dip(-X), 0), rc, PLAIN, nn); if (sag) KO.tri(P(-X, dip(-X), 0), P(X, dip(X), 0), P(0, dip(0), 0), rc, PLAIN, nn); KO.tri(P(s * w / 2, top, -d / 2), P(s * w / 2, top, d / 2), P(s * w / 2, rj - .1, 0), wc, boarded ? WOOD : STONE, N(s, 0)); }
+    if (chimney) { const q = at(-w / 2 + .7, 0); KO.obox(q[0], q[1], .42, .42, top, rj + (boarded ? 1.9 : 1.1), a + (boarded ? .06 : 0), [.09, .085, .08], STONE); }
+    // openings stand a hand proud of the wall: at this distance a window let into it would flicker against the stone
+    const hole = (x, yy, side, ww, hh, col, k) => { const z = side * (d / 2 + .07), nn = N(0, side); KO.quad(P(x - ww / 2, yy, z), P(x + ww / 2, yy, z), P(x + ww / 2, yy + hh, z), P(x - ww / 2, yy + hh, z), col, k, nn); };
+    const DARK = [.012, .014, .018], GLOW = [.95, .55 + .15 * hsh(sd, 3), .2];
+    for (const side of [-1, 1]) { if (door && side === 1) hole((hsh(sd, 4) - .5) * w * .3, y, side, 1.05, 2.0, [.05, .04, .03], WOOD); for (let f = 0; f < floors; f++) { const n = w > 9 ? 3 : 2; for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * w / n * (f === 0 && side === 1 && door ? 1.25 : 1); if (f === 0 && side === 1 && door && Math.abs(x - (hsh(sd, 4) - .5) * w * .3) < 1.3) continue; const on = !boarded && hsh(sd * 7 + i + f * 3, side + 5) < lit; hole(x, y + f * wall + (f ? .7 : 1.0), side, 1.25, 1.35, boarded ? [.06, .055, .05] : on ? GLOW : DARK, boarded ? WOOD : on ? LIT : PLAIN); } } }
+  };
+
+  // ---- The station: a short platform walled up on its lake side, one track that ends here, a small waiting room, four lamps.
+  { const [sx, sz] = S.station, a0 = S.rail.at(-2), a1 = S.rail.at(-1), l = len(a0, a1), d = [(a1[0] - a0[0]) / l, (a1[1] - a0[1]) / l], n = [d[1], -d[0]] /* toward the mountain */, an = Math.atan2(-d[1], d[0]), y = h(sx, sz) + .2;
+    way(S.rail, 2.0, [.07, .066, .06], { lift: .5, step: 6 }); for (const o of [-.72, .72]) way(S.rail, .09, [.03, .03, .033], { lift: .67, off: o, step: 6, kind: PLAIN });
+    KO.obox(sx - n[0] * 2.5, sz - n[1] * 2.5, 30, 2.6, y - 9, y + .95, an, [.13, .128, .12], STONE); KO.obox(sx + n[0] * 2.2, sz + n[1] * 2.2, 34, 2.3, y - 9, y + .05, an, [.07, .066, .06], ROUGH);
+    { const q = [sx - n[0] * 3.4 + d[0] * 6, sz - n[1] * 3.4 + d[1] * 6]; house(q[0], q[1], an, 9, 3.6, 2.7, 301, { roof: [.05, .053, .058], lit: 1, wcol: [.13, .125, .115] }); }
+    for (const t of [-25, -11, 5, 22]) { const q = [sx - n[0] * 1.2 + d[0] * t, sz - n[1] * 1.2 + d[1] * t]; KO.limb([q[0], y + .9, q[1]], [q[0], y + 5, q[1]], .08, .06, [.02, .02, .022], PLAIN, 4); KO.obox(q[0], q[1], .45, .45, y + 5, y + 5.9, 0, [1, .62, .25], LIT); }
+    const e = [sx + n[0] * 2.2 + d[0] * 31, sz + n[1] * 2.2 + d[1] * 31]; KO.obox(e[0], e[1], .4, 1.3, y, y + 1.3, an, [.06, .045, .035], WOOD); }
+  await turn('shore: station');
+  // ---- The road outside the station, the steep narrow path with its one bend, and the landing: shingle at the water's edge and the small boats drawn up in the shallows.
+  way(S.yard, 3.2, EARTH, { wob: .2 }); way(S.pathDown, .8, EARTH, { step: 3, wob: .3 });
+  { const [lx, lz] = S.landing, y = L + .05; for (let i = 0; i < 26; i++) { const a = hsh(i, 11) * 6.283, r = 7 * Math.sqrt(hsh(i, 12)), x = lx + Math.cos(a) * r, z = lz + Math.sin(a) * r; if (h(x, z) > L + 2.5) continue; KO.obox(x, z, 1.4, 1.1, Math.max(L, h(x, z)) - .3, Math.max(L, h(x, z)) + .12, a, [.11, .108, .1], ROUGH); }
+    const out = (() => { let b = [0, 0], bd = -1; for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283; let dd = 0; while (dd < 40 && h(lx + Math.cos(a) * dd, lz + Math.sin(a) * dd) > L + .01) dd += 2; if (dd < 40 && (bd < 0 || dd < bd)) { bd = dd; b = [Math.cos(a), Math.sin(a)]; } } return b; })();
+    for (let i = 0; i < 9; i++) { const u = (i - 4) * 2.3, v = 5 + 2.4 * hsh(i, 13), x = lx + out[0] * v - out[1] * u, z = lz + out[1] * v + out[0] * u, an = Math.atan2(-out[1], out[0]) + (hsh(i, 14) - .5) * .5; KO.obox(x, z, 1.5, .62, y - .2, y + .34, an, [.05, .04, .03], WOOD); KO.obox(x, z, 1.2, .42, y + .34, y + .36, an, [.02, .017, .014], PLAIN, 'y'); } }
+  await turn('shore: landing');
+  // ---- The village: thatched cottages and shops along one street, more of them stepping up the slope behind, an inn two floors high, a poorer one up a side street.
+  way(S.street, 3.0, EARTH, { wob: .15 }); way(S.side, 1.8, EARTH, { wob: .2 });
+  // Houses along a way: each is tried on its plot and left out where the ground under it falls too far for any footing.
+  const stand = (P, i, side, off, sd, o) => { const a = P[Math.max(0, i - 2)], b = P[Math.min(P.length - 1, i + 2)], l = len(a, b), t = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], n = [t[1] * side, -t[0] * side], w = o.w || 7 + 4 * hsh(sd, 21), d = o.d || 5 + 1.6 * hsh(sd, 22), c = [P[i][0] + n[0] * (off + d / 2), P[i][1] + n[1] * (off + d / 2)], an = Math.atan2(-t[1], t[0]) + (side > 0 ? Math.PI : 0) + (hsh(sd, 23) - .5) * .16, hs = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => h(c[0] + t[0] * u * w / 2 + n[0] * v * d / 2, c[1] + t[1] * u * w / 2 + n[1] * v * d / 2)); if (Math.max(...hs) - Math.min(...hs) > (o.steep || 5.5) || Math.min(...hs) < L + 1) return false; house(c[0], c[1], an, w, d, o.wall || 2.5 + .5 * hsh(sd, 24), sd, o); if (hsh(sd, 29) < .6) { const q = [c[0] + n[0] * (d / 2 + 2.5) + t[0] * (hsh(sd, 30) - .5) * w, c[1] + n[1] * (d / 2 + 2.5) + t[1] * (hsh(sd, 30) - .5) * w], y = h(...q), r = 1.2 + 1.3 * hsh(sd, 31); KO.drum(q[0], q[1], [[y - .3, r * .8], [y + r * .8, r], [y + r * 1.5, r * .55], [y + r * 1.8, .05]], [.022, .036, .02], ROUGH, 6); } return w; };
+  const rowOf = (pts, lines, seed, pick) => { const P = walk(round(pts), 4), since = lines.map(() => 0); for (let i = 3; i < P.length - 2; i++) lines.forEach(([side, off, gap], q) => { if (since[q] > 0) { since[q] -= 4; return; } const sd = seed + i * 3 + q, o = pick(P[i], q, sd), w = stand(P, i, side, off + 1.5 * hsh(sd, 27), sd, o); since[q] = w ? w + 3 + gap * hsh(sd, 28) : 6; }); };
+  rowOf(S.street, [[1, 4.2, 7], [-1, 4.2, 7], [1, 22, 14]], 40, (p, q, sd) => q === 0 && Math.abs(p[1] - 190) < 4.1 ? { w: 16, d: 8, floors: 2, wall: 2.9, lit: .8, steep: 8 } : q === 2 ? { lit: .35, steep: 7 } : { floors: hsh(sd, 25) < .25 ? 2 : 1, lit: .45 });
+  {
+    { const [a, b] = [S.side[1], S.side[2]]; house(a[0] + 6, a[1] + 7, Math.atan2(-(b[1] - a[1]), b[0] - a[0]), 11, 6, 2.6, 290, { floors: 2, lit: .3, wcol: [.07, .066, .06], roof: [.06, .058, .05] }); } }
+  await turn('shore: village');
+  // ---- The Shack, a little way above the village's end: tall, shut up, its windows boarded, a fence round a garden gone wild.
+  { const [x, z] = S.shack, y = h(x, z); way(S.shackWay, .7, EARTH, { step: 3, wob: .3 }); house(x, z, .5, 9, 7, 3.0, 401, { floors: 2, roof: [.045, .045, .05], boarded: true, wcol: [.075, .07, .066], sag: .5, lit: 0 });
+    for (let i = 0; i < 14; i++) { const a = hsh(i, 31) * 6.283, r = 6 + 7 * hsh(i, 32), px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r, s = 1 + 1.6 * hsh(i, 33); KO.drum(px, pz, [[h(px, pz) - .2, s * .9], [h(px, pz) + s * .7, s], [h(px, pz) + s * 1.3, s * .5], [h(px, pz) + s * 1.5, .05]], [.02, .034, .018], ROUGH, 6); }
+    const R = 15, n = 22; for (let i = 0; i < n; i++) { const a = i / n * 6.283, b = (i + 1) / n * 6.283, A = [x + Math.cos(a) * R, z + Math.sin(a) * R * .8], B = [x + Math.cos(b) * R, z + Math.sin(b) * R * .8], ya = h(...A), yb = h(...B), lean = (hsh(i, 34) - .5) * .5; KO.limb([A[0], ya - .2, A[1]], [A[0] + lean, ya + 1.3, A[1] + lean * .5], .07, .06, [.06, .055, .05], WOOD, 4); if (i !== 3 && hsh(i, 35) > .18) for (const hh of [.5, 1.0]) KO.limb([A[0], ya + hh, A[1]], [B[0], yb + hh + (hsh(i, 36 + hh) - .5) * .3, B[1]], .04, .035, [.065, .06, .054], WOOD, 3); } }
+  await turn('shore: shack');
+  // ---- The lane: out of the street's end, twisting up over the hills and round to the gates.
+  { const g = GATE, end = [g.c[0] + g.d[0] * 5, g.c[1] + g.d[1] * 5], before = [g.c[0] + g.d[0] * 40, g.c[1] + g.d[1] * 40]; way([...S.lane, before, end], 2.2, GRAVEL.map((e, i) => (e + EARTH[i]) / 2), { lift: .35, step: 5, wob: .15 }); }
+  await turn('shore: lane');
+  // ---- Dark trees on the turf, in clumps, clear of the ways and the houses.
+  { const top = onTurf;
+    const sight = (x, z) => { const dx = x - S.station[0], dz = z - S.station[1], al = dx * -.944 + dz * .33, la = Math.abs(dx * .33 + dz * .944); return al > -12 && al < 110 && la < 20; }; /* the platform's lamps are what the lawns see of all this: nothing stands in the line from them toward the castle */
+    const clear = (x, z, r) => !sight(x, z) && laid.every(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 > (q[2] + r) ** 2) && built.every(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 > (q[2] + r) ** 2);
+    const tree = (x, z, sd, near = x < 900 && z < -150) => { if (PLAN.stand) { /* the trees' builder draws them, in the Forest's own kinds: a highland mix, mostly Scots pine, birch about them, an oak here and there on the lower ground */ const y = h(x, z), a = hsh(sd, 44), b = hsh(sd, 41), low = y < L + 30; let name = a < (low ? .5 : .68) ? 'pine' : a < (low ? .84 : .95) ? 'birch' : 'oak', t = name === 'pine' ? 11 + 8 * b : name === 'birch' ? 7.5 + 4 * b : 9.5 + 4.5 * b; /* a grown crown is wider than the cone it replaces (an oak's reaches .62 of its height): beside the sight lane or a house it gives way to a small birch, and where even that would lean in, to nothing */ const fits = (r) => [[r, 0], [-r, 0], [0, r], [0, -r]].every(([u, v]) => !sight(x + u, z + v)) && (sd >= 1700 /* the boats' path is meant to go down under trees */ || clear(x, z, r)); if (!fits(t * (name === 'oak' ? .62 : .3))) { name = 'birch'; t = 7.5; if (!fits(2.3)) return; } PLAN.stand(x, y - .3, z, t, name); return; } const y = h(x, z), t = 6 + 7 * hsh(sd, 41), r = t * (.2 + .08 * hsh(sd, 42)), k = .8 + .5 * hsh(sd, 43), col = [.016 * k, .03 * k, .018 * k]; if (hsh(sd, 44) < .7) KO.drum(x, z, [[y + t * .16, r], [y + t * .5, r * .6], [y + t, .05]], col, ROUGH, 5); else KO.drum(x, z, [[y + t * .2, r * .7], [y + t * .45, r * 1.25], [y + t * .7, r * .9], [y + t * .8, .05]], [.022 * k, .036 * k, .02 * k], ROUGH, 6); if (near) KO.limb([x, y - .4, z], [x, y + t * .3, z], .2, .14, [.03, .025, .02], WOOD, 3); };
+    for (let i = 0; i < 520; i++) { const x = 812 + 200 * hsh(i, 45), z = -335 + 770 * hsh(i, 46), y = h(x, z); if (!top(x, z) || y < L + 1.5 || y > L + 72 || hsh(Math.floor(x / 34), Math.floor(z / 34) + 9) < .52 || !clear(x, z, 4.5)) continue; tree(x, z, i + 600); }
+    // the boats' path goes down under trees (B1 c6)
+    for (let i = 0; i < 70; i++) { const x = 848 + 52 * hsh(i, 47), z = -296 + 42 * hsh(i, 48); if (h(x, z) < L + 1.2 || !clear(x, z, 2.2)) continue; tree(x, z, i + 1700); }
+    await turn('shore: trees'); }
+  PLAN.names.push(['Hogsmeade station', 'A short platform where the line ends, a few lamps along it. The path to the boats drops away below it.', S.station[0], S.station[1], 110], ['Hogsmeade', 'One street of thatched roofs under the mountain. The lane climbs out of its far end toward the school.', 930, 60, 150]);
+  G.shoreTris = KO.count();
+}

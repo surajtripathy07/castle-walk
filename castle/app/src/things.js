@@ -46,7 +46,7 @@ const MAKE = {
   // Cheerful pictures of things to eat, in gilt.
   food(g, P, F, o) { const f = F[o.k], [w, h] = o.size, a = o.s - w / 2, b = o.s + w / 2, y1 = o.y + h; pic(g, f, a, b, o.y, y1, -.05, LAYER[o.layer], M.PAINT, 0, 1, o.cell); moulding(g, f, a, b, o.y, y1, GOLD, [[0, .045], [.02, .08], [.05, .08], [.07, .05], [.11, .12], [.15, .14], [.18, .06], [.19, 0]], M.BRASS); P.lights.push([...f.at(o.s, o.y + h * .6, -1.25), .42]); },
   // The tall suit of armour that stands by the kitchens, on a stone step at the blind end.
-  suit(g, P, F, o, L) { const f = F[o.k]; bar(g, f, o.s - .55, o.s + .55, 0, .16, -1.15, -.12, L.trim, M.PLAIN); bar(g, f, o.s - .45, o.s + .45, .16, .30, -1.05, -.2, L.trim, M.PLAIN); armour(g, f, o.s, .30, -.62, 'kitchen suit', 1.18); P.lights.push([...f.at(o.s, 2.3, -2.2), .5]); },
+  suit(g, P, F, o, L) { const f = F[o.k]; bar(g, f, o.s - .55, o.s + .55, 0, .16, -1.15, -.12, L.trim, M.PLAIN); bar(g, f, o.s - .45, o.s + .45, .16, .30, -1.05, -.2, L.trim, M.PLAIN); (P.suits ||= []).push(armour(g, f, o.s, .30, -.62, 'kitchen suit', 1.18)); P.lights.push([...f.at(o.s, 2.3, -2.2), .5]); },
   // The painting over the kitchens' door is a door itself and moves (kitchens.js); here is only the light on it.
   fruit(g, P, F, o) { P.lights.push([...F[o.k].at(o.s, 1.9, -1.4), .55]); },
   // A small stone beast on a bracket, holding out a lantern of blue glass: this way to the big one.

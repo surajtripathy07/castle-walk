@@ -74,6 +74,8 @@ export const W_WALL2 = `{
   float px=max(max(fwidth(vT.x),fwidth(vT.y)),1e-4), fs=1.-smoothstep(.035,.15,px), mag=1.-smoothstep(.0008,.004,px), above=vE.z*136.-8.;
   float m=texture(uT,vec3(vT/vec2(5.3,3.7)+.13,5.)).a; vec2 ua=vT/2.3, ub=vec2(-vT.x,vT.y)/4.1+vec2(.37,.61); vec2 sa=texture(uS,ua).rg, sb=texture(uS,ub).rg; float w=smoothstep(-.10,.10,(m-.56)*1.5+(sb.g-sa.g)*.22); vec2 sc=mix(sa,sb,w); vec3 hue=mix(texture(uSc,ua).rgb,texture(uSc,ub).rgb,w)*2.;
   float h=sc.g, l=sc.r*sc.r/.231; l=min(l,1.45+(l-1.45)*.35); /* lime that glares under the moon is no older than last year */ l=mix(l,1.,.30*smoothstep(.004,.03,px));
+  /* from sixty metres the photograph's stones are smaller than a dot and the wall went to one flat tone, though a course is still several dots high. So there each stone of each course has a tone of its own, reckoned from where it lies and not read from the photograph: nothing repeats along the wall, and it is gone before a course is two dots high, where it would crawl */
+  float fk=smoothstep(.02,.055,px)*(1.-smoothstep(.11,.22,px)), cr=floor(vT.y/.44), cs=floor(vT.x/.78+fract(cr*.618)*3.1); vec2 far2=textureLod(uT,vec3(cs*.137+cr*.031,cr*.291+cs*.017,5.),0.).aa; l*=1.+fk*clamp((far2.x-.5)*1.1,-.2,.2);
   vec2 tx=dFdx(vT), ty=dFdy(vT); float hx=dFdx(h), hy=dFdy(h), det=tx.x*ty.y-tx.y*ty.x; vec2 gh=abs(det)>1e-12?vec2(hx*ty.y-hy*tx.y,tx.x*hy-ty.x*hx)/det:vec2(0.);
   vec4 g2=texture(uT,vec3(vT/.31,2.)); float patchy=texture(uT,vec3(vT/vec2(7.3,4.1)+.21,5.)).a, run=texture(uT,vec3(vT.x*.09,vT.y*.006,5.)).a;
   /* dressed stones: long and short by turns up every true corner, and a plinth of large blocks under every wall */
@@ -81,7 +83,7 @@ export const W_WALL2 = `{
   float pr=floor(above/.46), pu=vT.x/1.05+mod(pr,2.)*.5, dress=max(quoin,pl), jn=mix(min(min(fract(crs),1.-fract(crs))*.44,abs(qd-ql)),min(min(fract(above/.46),1.-fract(above/.46))*.46,min(fract(pu),1.-fract(pu))*1.05),pl*(1.-quoin)), jd=(1.-smoothstep(.006,.006+aa,jn))*dress*(1.-smoothstep(.1,.5,px));
   l=mix(l,(.55+.45*l)*1.16,dress); h=mix(h,.62+.1*h,dress); hue=mix(hue,mix(hue,vec3(1.03,1.,.95),.5),dress); gh*=1.-.75*dress;
   float north=smoothstep(-.2,.9,-N.x), lowness=smoothstep(9.,0.,above+big*5.), joint=max(1.-smoothstep(.10,.34,h),jd);
-  float nearK=1.-smoothstep(.012,.07,px); alb=alb*l*mix(vec3(1.),hue,mix(.22,.72,nearK))*mix(mix(vec3(1.12),vec3(1.02,1.10,1.26)*1.22,step(.5,uStars)),vec3(1.),nearK) /* far off under the moon the stone goes blue-silver; by day it only lightens */*(.90+.20*g2.b*fs)*mix(1.,.72+.56*g2.b,mag)*(1.-.45*jd);
+  float nearK=1.-smoothstep(.012,.07,px); alb=alb*l*mix(vec3(1.),hue,mix(.46,.72,nearK))*mix(mix(vec3(1.12),vec3(1.05,1.09,1.17)*1.21,step(.5,uStars)),vec3(1.),nearK) /* far off under the moon the stone goes blue-silver; by day it only lightens */*(.90+.20*g2.b*fs)*mix(1.,.72+.56*g2.b,mag)*(1.-.45*jd);
   /* each stretch of wall and each tower has its own tone; rain has run down it in broad bands; the foot is dark and the top is bleached */
   alb*=(.97+.06*vE.w)*mix(vec3(1.015,1.,.975),vec3(.985,1.,1.02),fract(vE.w*7.31));
   float band=texture(uT,vec3(vT.x*.023+vE.w,vT.y*.0021,5.)).a, wet=smoothstep(.50,.74,run)*(.55+.45*smoothstep(.3,.7,m)); alb*=(1.-.40*wet*mix(.6,1.,north))*(.80+.40*smoothstep(.3,.7,band));
