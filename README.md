@@ -50,7 +50,7 @@ The first visit takes about a minute to prepare. Later visits are much quicker.
 - **Mini map:** tap the small round map for the plan of every floor.
 - **Keyboard:** W A S D or the arrow keys, hold Shift to run, drag to look. On the broom, Space climbs and Shift sinks.
 
-Some things answer a touch: the telescopes, the brass planets, the pear. The front doors lead out to the grounds.
+Some things answer a touch: the telescopes, the brass planets, the pear, and eight books in the library. The front doors lead out to the grounds.
 
 ## What is open
 
@@ -62,7 +62,7 @@ Some things answer a touch: the telescopes, the brass planets, the pear. The fro
 - **The grounds:** walk out of the front doors to the drive and the gates, the gamekeeper's cabin, the boats in their harbour under the castle, two clearings in the Forest, the Whomping Willow, the beech by the lake, greenhouse three and the Quidditch pitch.
 - **Still shut:** the classroom where the mirror stood, and the door to the vegetable patch.
 - **Night, morning and dusk:** the round button at the top left picks the hour, or lets it turn by itself. The rooms and the views from the windows follow it.
-- **Signs of life:** ghosts, Peeves, the caretaker's cat, owls in the Owlery, suits of armour that stir, and portraits that breathe and blink.
+- **Signs of life:** ghosts, Peeves, the caretaker's cat, owls in the Owlery, suits of armour that stir, and portraits that turn their heads and blink.
 - **Not built:** the students and teachers. Only one of the five moving stairs on the map moves. The station and the village stand across the lake, but only to look at. The tunnel under the Willow isn't built.
 
 ## Maps
@@ -72,8 +72,8 @@ Some things answer a touch: the telescopes, the brass planets, the pear. The fro
 ## How it is made
 
 - **One map.** `castle/build_map.py` writes `castle/map.json`: 196 places and 213 links between them, in metres, each with the book and chapter it rests on. `castle/check.py` walks the map and fails if a door, a stair or a walk from the books does not fit.
-- **Drawn by code.** The page builds the castle from that map with [three.js](https://threejs.org), a piece at a time as you come near. Most stone and furniture, and all sound, are made by arithmetic. Most paintings on the walls are real ones, from museums.
-- **Finished rooms.** The Great Hall, the Room of Requirement, the Gryffindor common room with its two dormitories, and the headmaster's office have their own source in `hall/`. They are fitted into the castle when it is built. `castle/app/tools/rooms.json` lists the newer ones.
+- **Drawn by code.** The page builds the castle from that map with [three.js](https://threejs.org), a piece at a time as you come near. Most stone and furniture, and all sound but one scream, are made by arithmetic. Most paintings on the walls are real ones, from museums.
+- **Finished rooms.** The Great Hall, the Room of Requirement, the Gryffindor common room with its two dormitories, the headmaster's office and the library have their own source in `hall/`. They are fitted into the castle when it is built. `castle/app/tools/rooms.json` lists the newer ones.
 - **The outside.** `castle/outside` holds an earlier study of the grounds, with the lake and shore moved and three hours of the day. The grounds you walk in grew out of it. `npm run build:outside` still builds it, but it is not on the website.
 
 To build it again (Python 3 as well, for the map):
@@ -102,8 +102,9 @@ The website counts visits with Google Analytics: pages opened, how long the cast
 |---|---|---|
 | three.js | [mrdoob/three.js](https://github.com/mrdoob/three.js) | MIT |
 | Star positions | [d3-celestial](https://github.com/ofrohn/d3-celestial) by Olaf Frohn | BSD 3-Clause |
-| Eighteen surface textures, a fern and the Milky Way photograph | [Poly Haven](https://polyhaven.com) | CC0 |
+| Twenty surface textures, a fern and the Milky Way photograph | [Poly Haven](https://polyhaven.com) | CC0 |
 | Photographs of grass, leaves and pine needles | [ambientCG](https://ambientcg.com) | CC0 |
+| The scream in the library | [UncleSigmund, Freesound, by way of Wikimedia Commons](https://commons.wikimedia.org/wiki/File:UncleSigmund_-_ahhh_(cc0)_(freesound).mp3) | CC0 |
 | The stag, reduced to points of light | [Quaternius](https://poly.pizza/m/tQdzbZ1Cmw) | CC0 |
 | 124 paintings on the castle walls | [Cleveland Museum of Art](https://www.clevelandart.org/open-access) | CC0 |
 | 30 portraits in the headmaster's office | [The Metropolitan Museum of Art](https://www.metmuseum.org/about-the-met/policies-and-documents/open-access) | CC0 |

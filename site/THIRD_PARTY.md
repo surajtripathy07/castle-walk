@@ -12,7 +12,7 @@ These files and libraries are other people's work and keep their own licences. T
 | Wood Table Worn, by Dimitrios Savva and Rico Cilliers | `hall/*/src/inputs/wood_table_worn_*.webp` | https://polyhaven.com/a/wood_table_worn | CC0 1.0 |
 | Dark Wooden Planks, by Amal Kumar | `hall/c/src/inputs/dark_wooden_planks_*.webp` | https://polyhaven.com/a/dark_wooden_planks | CC0 1.0 |
 | Rogland Clear Night, by Greg Zaal | `hall/c/src/inputs/sky.webp`, `castle/app/inputs/sky-phone.webp` | https://polyhaven.com/a/rogland_clear_night | CC0 1.0 |
-| Rock Face 03, by Dario Barresi and Rico Cilliers | `hall/requirement`, `hall/gryffindor` and `hall/headmaster`, in `src/inputs/rock_*.webp` | https://polyhaven.com/a/rock_face_03 | CC0 1.0 |
+| Rock Face 03, by Dario Barresi and Rico Cilliers | `hall/requirement`, `hall/gryffindor`, `hall/headmaster` and `hall/library`, in `src/inputs/rock_*.webp` | https://polyhaven.com/a/rock_face_03 | CC0 1.0 |
 | Rosewood Veneer 1, by Jenelle van Heerden | `hall/requirement/src/inputs/rose_*.webp` | https://polyhaven.com/a/rosewood_veneer1 | CC0 1.0 |
 | Old Wood Floor, by Guillaume Monsergent | `hall/requirement/src/inputs/board_*.webp` | https://polyhaven.com/a/old_wood_floor | CC0 1.0 |
 | Brown Leather, by Rob Tuytel | `hall/requirement/src/inputs/leather_*.webp` | https://polyhaven.com/a/brown_leather | CC0 1.0 |
@@ -23,6 +23,8 @@ These files and libraries are other people's work and keep their own licences. T
 | Leather Red 02, by Rob Tuytel | `hall/gryffindor` and `hall/headmaster`, in `src/inputs/cloth_n.webp`, beside the velvet | https://polyhaven.com/a/leather_red_02 | CC0 1.0 |
 | Caban, by colormass and Rico Cilliers | `hall/gryffindor/src/inputs/wool_n.webp` | https://polyhaven.com/a/caban | CC0 1.0 |
 | Castle Wall Variation, by Rob Tuytel | `castle/app/art/d_w_stone.webp`, and the inside page built from it | https://polyhaven.com/a/castle_wall_varriation | CC0 1.0 |
+| Worn Rock Natural 01, by Rob Tuytel and Dimitrios Savva | `castle/app/art/stone_scan.webp` (walls), and the inside page built from it | https://polyhaven.com/a/worn_rock_natural_01 | CC0 1.0 |
+| Rock Surface, by Amal Kumar | `castle/app/art/stone_scan.webp` (floors), and the inside page built from it | https://polyhaven.com/a/rock_surface | CC0 1.0 |
 | Grass004, by ambientCG (Lennart Demes) | `castle/app/art/d_w_grass.webp`, and the inside page built from it | https://ambientcg.com/a/Grass004 | CC0 1.0 |
 | Forest Leaves 04, by Rob Tuytel | `castle/app/art/d_w_floor.webp`, and the inside page built from it | https://polyhaven.com/a/forest_leaves_04 | CC0 1.0 |
 | Leaf Set 016, by ambientCG (Lennart Demes) | `castle/app/art/t_leaf.webp`, and the inside page built from it | https://ambientcg.com/a/LeafSet016 | CC0 1.0 |
@@ -33,6 +35,7 @@ These files and libraries are other people's work and keep their own licences. T
 | Pine Bark, by Dimitrios Savva | `castle/app/art/t_bark.webp`, and the inside page built from it | https://polyhaven.com/a/pine_bark | CC0 1.0 |
 | Jolcham Oak Bark 01, by Charlotte Baglioni | `castle/app/art/t_bark.webp`, and the inside page built from it | https://polyhaven.com/a/jolcham_oak_bark_01 | CC0 1.0 |
 | Bark Willow, by Dario Barresi and Dimitrios Savva | `castle/app/art/t_bark.webp`, and the inside page built from it | https://polyhaven.com/a/bark_willow | CC0 1.0 |
+| "ahhh", a scream recorded by UncleSigmund (Freesound, by way of Wikimedia Commons) | `castle/app/art/scream.mp3`, cut, re-pitched, overlapped and looped, and the inside page built from it | https://commons.wikimedia.org/wiki/File:UncleSigmund_-_ahhh_(cc0)_(freesound).mp3 | CC0 1.0 |
 | Stag, by Quaternius | `hall/requirement/src/inputs/stag.json`, reduced to points of light and movement | https://poly.pizza/m/tQdzbZ1Cmw | CC0 1.0 |
 | 124 paintings from the Cleveland Museum of Art and six from Wikimedia Commons | `castle/app/art/gallery.etc`, one packed picture file | listed under [The paintings](#the-paintings) | CC0 1.0 and public domain |
 | 30 portraits from The Metropolitan Museum of Art | `hall/headmaster/src/inputs/paint.webp` | listed under [The paintings](#the-paintings) | CC0 1.0 |
@@ -49,9 +52,9 @@ d3-celestial names [XHIP: An Extended Hipparcos Compilation](http://cdsarc.u-str
 | three-mesh-bvh 0.9.1 | baking light outside | MIT |
 | playwright-core 1.66.0 | baking and painting in a browser | Apache-2.0 |
 
-## No fonts and no recorded sound
+## No fonts, one recorded sound
 
-The pages use fonts already on the device. All sound is made in code while the page runs.
+The pages use fonts already on the device. The scream above is the only recording. All other sound is made in code while the page runs.
 
 ## three.js
 

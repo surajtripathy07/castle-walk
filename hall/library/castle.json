@@ -1,0 +1,146 @@
+{
+ "id": "library",
+ "main": "src/main.js",
+ "geo": "src/geo.js",
+ "page": "src/index.template.html",
+ "assets": {
+  "rock_d": "src/inputs/rock_d.webp",
+  "rock_n": "src/inputs/rock_n.webp",
+  "wood_d": "src/inputs/wood_table_worn_d.webp",
+  "wood_n": "src/inputs/wood_table_worn_n.webp"
+ },
+ "data": {},
+ "label": [
+  "The Library",
+  "Row after row of books, and at the very back a rope.",
+  "B1 c12"
+ ],
+ "door": {
+  "link": "k115",
+  "at": [
+   0,
+   0,
+   0
+  ],
+  "out": [
+   0,
+   1
+  ],
+  "w": 2.2,
+  "h": 3
+ },
+ "nodes": [
+  "library"
+ ],
+ "box": [
+  -36.300000000000004,
+  36.300000000000004,
+  -85,
+  0
+ ],
+ "hubs": {
+  "n": {
+   "door": [
+    0,
+    0,
+    -1.2
+   ],
+   "front": [
+    0,
+    0,
+    -7
+   ],
+   "table": [
+    -1.6,
+    0,
+    -3
+   ],
+   "back": [
+    0,
+    0,
+    -67
+   ],
+   "row9": [
+    0,
+    0,
+    -30.575
+   ],
+   "west9": [
+    -18.4,
+    0,
+    -30.575
+   ],
+   "east9": [
+    18.4,
+    0,
+    -30.575
+   ],
+   "row19": [
+    0,
+    0,
+    -50.075
+   ],
+   "west19": [
+    -18.4,
+    0,
+    -50.075
+   ],
+   "east19": [
+    18.4,
+    0,
+    -50.075
+   ]
+  },
+  "e": [
+   [
+    "door",
+    "front"
+   ],
+   [
+    "front",
+    "table"
+   ],
+   [
+    "front",
+    "row9"
+   ],
+   [
+    "row9",
+    "west9"
+   ],
+   [
+    "row9",
+    "east9"
+   ],
+   [
+    "row9",
+    "row19"
+   ],
+   [
+    "row19",
+    "west19"
+   ],
+   [
+    "row19",
+    "east19"
+   ],
+   [
+    "row19",
+    "back"
+   ]
+  ]
+ },
+ "stop": {
+  "at": [
+   0,
+   0,
+   -1.6
+  ],
+  "face": [
+   0,
+   1.6,
+   -40
+  ]
+ },
+ "mb": 95
+}

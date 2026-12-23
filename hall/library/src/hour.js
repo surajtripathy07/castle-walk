@@ -1,0 +1,12 @@
+// What the castle gives this room and the shared stand-in (castle/host.js) does not have: the hour, and a first drawing of everything while the page loads.
+import * as THREE from 'three';
+export function asCastle(HX) {
+  const { query, renderer } = HX;
+  // The castle's hours (INDOOR in castle/app/src/sky.js, turned to face this room), so the room's own page can show them: ?hour=morning or dusk, or ROOM.HX.hour('dusk') for the 4 s fade.
+  const HOURS = { night: { day: 0, zen: [.02, .03, .08], hor: [.05, .07, .13], sun: [0, -1, 0], sunC: [0, 0, 0], cloud: [.05, .065, .10] }, morning: { day: 1, zen: [.16, .30, .60], hor: [.55, .62, .70], sun: [-.78, .33, .53], sunC: [1.6, 1.45, 1.2], cloud: [.78, .80, .84] }, dusk: { day: .88, zen: [.08, .10, .26], hor: [.70, .42, .36], sun: [.56, .17, -.81], sunC: [1.6, .8, .4], cloud: [.55, .38, .40] } }, hours = Object.keys(HOURS), named = (h) => hours.includes(h) ? h : 'night';
+  let hA = named(query.get('hour')), hB = hA, hT = 0; const mixed = Object.fromEntries(['zen', 'hor', 'sunIn', 'sunC', 'cloud'].map((k) => [k, new THREE.Vector3()]));
+  const light = () => { const e = Math.min(1, (performance.now() - hT) / 4000), t = e * e * (3 - 2 * e), a = HOURS[hA], b = HOURS[hB], v = (k, x, y) => mixed[k].set(...x.map((n, i) => n + (y[i] - n) * t)); for (const k of ['zen', 'hor', 'sunC', 'cloud']) v(k, a[k], b[k]); v('sunIn', hA === 'night' ? b.sun : a.sun, hB === 'night' ? a.sun : b.sun).normalize(); return { ...mixed, day: a.day + (b.day - a.day) * t, weather: query.get('weather') || 'clear' }; };
+  // A shader's last step happens at its first real drawing, and so does a picture's way to the card: each thing is drawn once here, into one dot, before anyone can see a stop.
+  const poke = (o, c, rt) => { const was = o.visible, fc = o.frustumCulled, kids = o.children; o.visible = true; o.frustumCulled = false; o.children = []; rt.scissor.set(0, 0, 1, 1); rt.scissorTest = true; renderer.setRenderTarget(rt); renderer.render(o, c); renderer.setRenderTarget(null); rt.scissorTest = false; rt.scissor.set(0, 0, rt.width, rt.height); o.children = kids; o.visible = was; o.frustumCulled = fc; };
+  return Object.assign(HX, { light, hour(h) { hA = hB; hB = named(h); hT = performance.now(); }, async warm(scene, cam, rt) { await renderer.compileAsync(scene, cam); scene.updateMatrixWorld(true); const all = []; scene.traverse((o) => { if (o.isMesh || o.isPoints) all.push(o); }); for (const o of all) { await new Promise((f) => setTimeout(f)); poke(o, cam, rt); } } });
+}
