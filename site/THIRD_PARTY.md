@@ -36,6 +36,7 @@ These files and libraries are other people's work and keep their own licences. T
 | Jolcham Oak Bark 01, by Charlotte Baglioni | `castle/app/art/t_bark.webp`, and the inside page built from it | https://polyhaven.com/a/jolcham_oak_bark_01 | CC0 1.0 |
 | Bark Willow, by Dario Barresi and Dimitrios Savva | `castle/app/art/t_bark.webp`, and the inside page built from it | https://polyhaven.com/a/bark_willow | CC0 1.0 |
 | "ahhh", a scream recorded by UncleSigmund (Freesound, by way of Wikimedia Commons) | `castle/app/art/scream.mp3`, cut, re-pitched, overlapped and looped, and the inside page built from it | https://commons.wikimedia.org/wiki/File:UncleSigmund_-_ahhh_(cc0)_(freesound).mp3 | CC0 1.0 |
+| "O come all ye faithful", sung by Richard Jose, recorded 20 January 1904, from the Library of Congress National Jukebox | `castle/app/inputs/xs_jose_voice.flac` (the voice, parted from its accompaniment), `castle/app/art/xs_suit*.mp3` and `xs_hall*.mp3`, and the inside page built from them | https://archive.org/details/loc-jukebox-119046-o-come-all-ye-faithful | Public domain. The carol itself: J. F. Wade, 1751; English words F. Oakeley, 1841 |
 | Stag, by Quaternius | `hall/requirement/src/inputs/stag.json`, reduced to points of light and movement | https://poly.pizza/m/tQdzbZ1Cmw | CC0 1.0 |
 | 124 paintings from the Cleveland Museum of Art and six from Wikimedia Commons | `castle/app/art/gallery.etc`, one packed picture file | listed under [The paintings](#the-paintings) | CC0 1.0 and public domain |
 | 30 portraits from The Metropolitan Museum of Art | `hall/headmaster/src/inputs/paint.webp` | listed under [The paintings](#the-paintings) | CC0 1.0 |
@@ -52,9 +53,9 @@ d3-celestial names [XHIP: An Extended Hipparcos Compilation](http://cdsarc.u-str
 | three-mesh-bvh 0.9.1 | baking light outside | MIT |
 | playwright-core 1.66.0 | baking and painting in a browser | Apache-2.0 |
 
-## No fonts, one recorded sound
+## No fonts, two recordings
 
-The pages use fonts already on the device. The scream above is the only recording. All other sound is made in code while the page runs.
+The pages use fonts already on the device. The scream and the carol above are the only recordings. All other sound is made in code while the page runs.
 
 ## three.js
 
