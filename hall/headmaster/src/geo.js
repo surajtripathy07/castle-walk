@@ -276,7 +276,8 @@ export function buildCase() { const { y, w, h, d } = L.CASE, e = .012, brass = [
   for (const s of [-1, 1]) { brass.push(box(-d, -d + e, y, y + h, s * w / 2 - e / 2, s * w / 2 + e / 2, 0), box(-d, 0, y + h - e, y + h, s * w / 2 - e / 2, s * w / 2 + e / 2, 0)); }
   brass.push(box(-d, -d + e, y + h - e, y + h, -w / 2, w / 2, 0), box(-d, -d + e, y, y + e, -w / 2, w / 2, 0));
   glass.push(strip(new THREE.PlaneGeometry(w, h).rotateY(-Math.PI / 2).translate(-d, y + h / 2, 0)), strip(new THREE.PlaneGeometry(d, w).rotateX(-Math.PI / 2).rotateY(0).translate(-d / 2, y + h, 0)), ...[-1, 1].map(s => strip(new THREE.PlaneGeometry(d, h).translate(-d / 2, y + h / 2, s * w / 2))));
-  // the sword on two small rests: a tapering blade of diamond section, a cross-guard, a wound grip, large rubies in the hilt
+  // the sword on two small rests, its hilt set with rubies the size of eggs
+  // the sword on two small rests: a tapering blade of diamond section, a cross-guard, a wound grip, rubies the size of eggs in the hilt
   const sy = y + .21, sx = -d * .5, z0 = -.3, z1 = .62;
   const blade = surface(4, 14, (u, v) => { const k = v < .86 ? 1 - v * .42 : (1 - .86 * .42) * (1 - (v - .86) / .14), hw = .03 * k + .0005, ht = .0065 * k + .0003, c = Math.round(u * 4) % 4; return [sx + (c === 1 ? ht : c === 3 ? -ht : 0), sy + (c === 0 ? hw : c === 2 ? -hw : 0), z0 + (z1 - z0) * v]; }).toNonIndexed(); blade.computeVertexNormals(); for (const k of Object.keys(blade.attributes)) if (!['position', 'normal'].includes(k)) blade.deleteAttribute(k);
   const guard = surface(10, 12, (u, v) => { const t = (v - .5) * 2, a = u * Math.PI * 2, r = .013 * (1 - .45 * Math.abs(t)) + .004; return [sx + Math.cos(a) * r, sy + t * .135, z0 - .012 + Math.sin(a) * r * 1.2 + t * t * .03]; });

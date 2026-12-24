@@ -1,0 +1,34 @@
+// Christmas in the hospital wing (B2 c12-13): one bed is curtained all round, somebody inside is doing homework by candle, and the shadow on the cloth has a cat's ears and tail.
+import * as THREE from 'three';
+export const BED = { x: 69.6, y: 19.44, z0: -134.50, z1: -132.25 };
+const VERT = `varying vec3 vQ; attribute vec3 aQ; void main(){ vQ=aQ; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
+const FRAG = `varying vec3 vQ; uniform float uT,uK,uAlert,uPage;
+float seg(vec2 p,vec2 a,vec2 b,float r0,float r1){ vec2 d=b-a,q=p-a; float t=clamp(dot(q,d)/dot(d,d),0.,1.); return length(q-d*t)-mix(r0,r1,t); }
+float tri(vec2 p,vec2 a,vec2 b,vec2 c){ vec2 e0=b-a,e1=c-b,e2=a-c,v0=p-a,v1=p-b,v2=p-c; vec2 q0=v0-e0*clamp(dot(v0,e0)/dot(e0,e0),0.,1.),q1=v1-e1*clamp(dot(v1,e1)/dot(e1,e1),0.,1.),q2=v2-e2*clamp(dot(v2,e2)/dot(e2,e2),0.,1.); float s=sign(e0.x*e2.y-e0.y*e2.x); vec2 d=min(min(vec2(dot(q0,q0),s*(v0.x*e0.y-v0.y*e0.x)),vec2(dot(q1,q1),s*(v1.x*e1.y-v1.y*e1.x))),vec2(dot(q2,q2),s*(v2.x*e2.y-v2.y*e2.x))); return -sqrt(d.x)*sign(d.y); }
+float fur(float a,float n){ return .010*sin(a*n)+.007*sin(a*n*1.7+1.)+.005*sin(a*n*2.9+4.); }
+float tail(vec2 p,vec2 o){ float d=9.; vec2 a=o; for(int i=0;i<12;i++){ float k=float(i)/11., ang=.12+1.62*smoothstep(0.,.50,k)-1.25*smoothstep(.62,1.,k)+k*.22*sin(uT*1.1-k*3.)*(1.-uAlert)-.25*uAlert*k; vec2 b=a+vec2(-cos(ang),sin(ang))*.074; d=min(d,seg(p,a,b,.043-.012*k,.043-.012*k)); a=b; } return d+fur(p.y*9.+p.x*7.,9.)*.30; }
+// From the side: she sits against the head of the bed, knees up, a book propped on them, a quill going.
+float side(vec2 p){ p.x-=.24; float nod=.012*sin(uT*.7); vec2 h=vec2(.62+nod*.5,1.42+nod); float d=seg(p,vec2(.46,.72),vec2(.56,1.12),.17,.13);
+  vec2 q=p-h; float a=atan(q.y,q.x); d=min(d,length(q*vec2(1.,.92))-.125); d=min(d,length((p-h+vec2(.065,-.005))*vec2(1.,.90))-.165-fur(a,11.)*.6); d=min(d,seg(p,h+vec2(-.085,-.06),h+vec2(-.135,-.33),.090,.050)+fur(p.y*6.,9.)*.35); d=min(d,seg(p,h+vec2(.055,-.100),h+vec2(.082,-.106),.030,.020)); d=min(d,seg(p,h+vec2(.085,-.045),h+vec2(.120,-.060),.052,.022));
+  float w=.03*uAlert+.012*step(.985,sin(uT*.9)); d=min(d,tri(p,h+vec2(-.150,.08),h+vec2(-.105-w,.262),h+vec2(-.005,.140))); d=min(d,tri(p,h+vec2(-.015,.12),h+vec2(.070+w,.258),h+vec2(.115,.07)));
+  { float u=p.x-1.02, k=u/(u<0.?.60:.34), t=(p.x-1.60)/(p.x<1.60?.13:.075); d=min(d,(p.y-(.70+.385*exp(-k*k)+.135*exp(-t*t)+.011*sin(p.x*31.+p.y*9.)*smoothstep(1.08,1.3,p.x)))*.62); } /* the blanket over her knees, down in folds to her toes */
+  { vec2 b=p-vec2(1.035,1.045), u=vec2(.483,.876), n=vec2(-.876,.483); float v=dot(b,u), t=dot(b,n), k=clamp(v/.33,0.,1.); d=min(d,max(abs(v-.165)-.172,abs(t)-.011)); d=min(d,max(abs(v-.165)-.156,abs(t-.026)-.017-.013*sin(k*3.14))); float o=.05+.13*sin(uPage*3.14); if(uPage>.01&&uPage<.99) d=min(d,min(seg(b,u*.03+n*o,u*.30+n*(o+.012),.004,.004),seg(b,u*.30+n*.03,u*.30+n*(o+.012),.004,.004))); } /* an open book seen from its edge, leaning back on her knees: covers, the swell of its leaves, one leaf turning */
+  vec2 hd=vec2(.93+.012*sin(uT*5.),1.13+.008*sin(uT*7.3)); d=min(d,seg(p,vec2(.60,1.06),vec2(.78,.99),.045,.036)); d=min(d,seg(p,vec2(.78,.99),hd,.034,.026)); { vec2 e=p-hd; float y=e.y/.29, w=.0045+.026*smoothstep(.22,.42,y)*(1.-smoothstep(.62,1.,y)); d=min(d,max(abs(e.x+.02*y+.085*y*y)-w,max(-y-.16,y-1.)*.29)); }
+  return min(d,tail(p,vec2(.40,.72))); }
+// The candle stands behind her, across the bed: it throws her on the long curtain only. The foot gets its glow over the edge of the mattress.
+float front(vec2 p){ return p.y-.70+.012*sin(p.x*5.); }
+void main(){ vec2 p=vQ.xy; float d,c,fo;
+  if(vQ.z>1.5){ vec2 e=max(abs(p-vec2(0.,1.25))-vec2(.75,1.25),0.); float r=length(e); float g=exp(-r*3.4)*.16+.05*exp(-r*1.1); g*=smoothstep(1.55,.9,r); gl_FragColor=vec4(vec3(1.,.50,.17)*g*uK,1.); return; }
+  bool s=vQ.z<.5; d=s?side(p):front(p); vec2 f=s?vec2(.30,1.36):vec2(0.,1.30); c=length((p-f)*vec2(.8,.9)); fo=sin(p.x*24.2+(s?0.:1.));
+  float soft=s?.016:.060, sh=smoothstep(-soft,soft,d), hem=smoothstep(.13,.24,p.y)*smoothstep(2.15,1.7,p.y)*(s?smoothstep(.02,.10,p.x)*smoothstep(2.23,2.15,p.x):smoothstep(.775,.70,abs(p.x)));
+  float g=(s?.16+.95*exp(-c*c*1.15)+.28*exp(-c*c*12.):.20+.42*exp(-c*c*1.3))*(.86+.16*fo)*hem; g*=mix(.10,1.,sh); g*=mix(.55,1.,smoothstep(.55,.80,p.y));
+  vec3 col=mix(vec3(1.,.36,.07),vec3(1.,.62,.24),clamp(g*.9,0.,1.)); gl_FragColor=vec4(col*g*uK*.95,1.); }`;
+export function makeWard({ calm }) { const U = { uT: { value: 2 }, uK: { value: 1 }, uAlert: { value: 0 }, uPage: { value: 0 } }; let mesh = null, on = null; const scene = new THREE.Scene(); let  next = 6, page = -1;
+  function build() { const P = [], Q = [], I = [], B = BED, w = .795, y1 = 2.15, L = B.z1 - B.z0, quad = (v) => { const b = P.length / 3; for (const [a, q] of v) { P.push(...a); Q.push(...q); } I.push(b, b + 1, b + 2, b, b + 2, b + 3); };
+    for (const e of [-1, 1]) quad([[[e * w, .12, 0], [0, .12, 0]], [[e * w, .12, L], [L, .12, 0]], [[e * w, y1, L], [L, y1, 0]], [[e * w, y1, 0], [0, y1, 0]]]); quad([[[-w, .12, L + .045], [-w, .12, 1]], [[w, .12, L + .045], [w, .12, 1]], [[w, y1, L + .045], [w, y1, 1]], [[-w, y1, L + .045], [-w, y1, 1]]]);
+    quad([[[-2.6, .012, .05], [-2.6, .05, 2]], [[2.6, .012, .05], [2.6, .05, 2]], [[2.6, .012, 4.4], [2.6, 4.4, 2]], [[-2.6, .012, 4.4], [-2.6, 4.4, 2]]]);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('aQ', new THREE.BufferAttribute(new Float32Array(Q), 3)); g.setIndex(I);
+    mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor })); mesh.position.set(B.x, B.y, B.z0); mesh.renderOrder = 4; }
+  return { draw(renderer, cam) { if (mesh) renderer.render(scene, cam); }, step(dt, time, hour, eye, there) { if (there !== on) { on = there; if (there && !mesh) { build(); scene.add(mesh); } else if (!there && mesh) { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); mesh = null; } } if (!there) return;
+    const near = Math.hypot(eye.x - BED.x, eye.z - BED.z1) < 2.1 ? 1 : 0; U.uAlert.value += (near - U.uAlert.value) * (1 - Math.exp(-dt * 6)); if (calm) return; U.uT.value = time; U.uK.value = (.6 + .4 * ((hour[0] === 'night' ? 1 - hour[2] : 0) + (hour[1] === 'night' ? hour[2] : 0))) * (1 + .035 * Math.sin(time * 8.7) * Math.sin(time * 3.1) + .03 * Math.sin(time * 1.3));
+    if (page < 0 && time > next) page = 0; if (page >= 0) { page += dt / .8; if (page >= 1) { page = -1; next = time + 7 + 9 * Math.abs(Math.sin(time)); } } U.uPage.value = Math.max(0, page); } }; }

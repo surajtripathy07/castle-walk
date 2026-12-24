@@ -2,3 +2,5 @@
 import { hut } from './d_hut.js'; import { gates, glasshouse, pitch, lookback } from './d_lawns.js';
 import { shore } from './w_shore.js'; import { boundary } from './w_wall.js'; import { forest } from './d_forest.js'; import { life } from './d_life.js'; import { boats } from './d_boats.js';
 export const places = [hut, gates, glasshouse, pitch, lookback, shore, boundary, boats /* before the forest, which keeps its own copy of every tree and bush */, forest, life];
+import { ice } from './xm_ice.js'; import { XMAS } from './season.js'; import { SNOW } from './xm_snow.js'; import { snowfall } from './xm_fall.js'; import { windowLight } from './xm_glow.js'; import { prints } from './xm_prints.js'; if (XMAS) places.push(ctx => { SNOW.G = ctx.G; snowfall(ctx); windowLight(ctx); prints(ctx); ice(ctx); });
+import { garden } from './xv_garden.js'; import { hutXmas } from './xv_hut.js'; import { fir } from './xv_fir.js'; import { guests } from './xv_guests.js'; import { play } from './xv_play.js'; if (XMAS) places.push(garden, hutXmas, fir, guests, play); // part V, Christmas out of doors

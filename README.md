@@ -23,7 +23,13 @@ Each picture links to a sharper video.
 |---|---|---|---|
 | ![The front of the castle at night](media/castle-front.jpg)<br>The front of the castle, from the drive | ![The Ravenclaw common room](media/ravenclaw.jpg)<br>The Ravenclaw common room | ![Potions](media/potions.jpg)<br>Potions, in the dungeons | ![Fawkes on his perch](media/fawkes.jpg)<br>Fawkes, in the headmaster's office |
 
-The recordings show an earlier build, so some rooms look different now. They come from the pages themselves at phone size, drawn frame by frame. The flight over the castle and the boat crossing are sped up.
+At Christmas:
+
+| | | |
+|---|---|---|
+| [![The castle in snow at sunset](media/xmas-sunset.gif)](media/xmas-sunset.mp4)<br>The castle in snow at sunset | [![Snow on the roofs](media/xmas-roofs.gif)](media/xmas-roofs.mp4)<br>Snow on the roofs | [![The Great Hall at Christmas](media/xmas-hall.gif)](media/xmas-hall.mp4)<br>The Great Hall at Christmas |
+
+The recordings above show an earlier build, so some rooms look different now. They come from the pages themselves at phone size, drawn frame by frame. The flight over the castle and the boat crossing are sped up.
 
 ## Run it
 
@@ -43,12 +49,13 @@ The first visit takes about a minute to prepare. Later visits are much quicker.
 
 ## Walk
 
-- **Thumb:** push the circle to walk, push further to run, and drag anywhere else to look.
+- **Thumb:** push the circle gently to stroll, all the way to run, and drag anywhere else to look.
 - **Take me:** choose a place from the list and it leads you there. Pause, or push the circle to take over.
 - **Broom:** out in the grounds, tap it to rise, push the circle to fly the way you look, and tap Land to come down. You can land on the Astronomy Tower and take off from it again.
 - **Double tap:** look at a stair or a corridor and tap twice to walk on that way. One tap on the floor walks to that spot.
 - **Mini map:** tap the small round map for the plan of every floor.
-- **Keyboard:** W A S D or the arrow keys, hold Shift to run, drag to look. On the broom, Space climbs and Shift sinks.
+- **Christmas:** the castle is dressed for Christmas, with snow outside. Tap the holly to put the ordinary castle back, and again for Christmas.
+- **Keyboard:** W A S D or the arrow keys to run, hold Shift to walk, drag to look. On the broom, Space climbs and Shift sinks.
 
 Some things answer a touch: the telescopes, the brass planets, the pear, and eight books in the library. The front doors lead out to the grounds.
 
@@ -60,7 +67,7 @@ Some things answer a touch: the telescopes, the brass planets, the pear, and eig
 - **Below the school:** the Chamber of Secrets, and the rooms under the trapdoor.
 - **Fifteen secret ways**, behind tapestries, panels, statues and a mirror. The ways that lead out of the school stop before the end.
 - **The grounds:** walk out of the front doors to the drive and the gates, the gamekeeper's cabin, the boats in their harbour under the castle, two clearings in the Forest, the Whomping Willow, the beech by the lake, greenhouse three and the Quidditch pitch.
-- **Still shut:** the classroom where the mirror stood, and the door to the vegetable patch.
+- **Still shut:** the classroom where the mirror stood, for most of the year, and the door to the vegetable patch.
 - **Night, morning and dusk:** the round button at the top left picks the hour, or lets it turn by itself. The rooms and the views from the windows follow it.
 - **Signs of life:** ghosts, Peeves, the caretaker's cat, owls in the Owlery, suits of armour that stir, and portraits that turn their heads and blink.
 - **Not built:** the students and teachers. Only one of the five moving stairs on the map moves. The station and the village stand across the lake, but only to look at. The tunnel under the Willow isn't built.
@@ -72,7 +79,7 @@ Some things answer a touch: the telescopes, the brass planets, the pear, and eig
 ## How it is made
 
 - **One map.** `castle/build_map.py` writes `castle/map.json`: 196 places and 213 links between them, in metres, each with the book and chapter it rests on. `castle/check.py` walks the map and fails if a door, a stair or a walk from the books does not fit.
-- **Drawn by code.** The page builds the castle from that map with [three.js](https://threejs.org), a piece at a time as you come near. Most stone and furniture, and all sound but one scream, are made by arithmetic. Most paintings on the walls are real ones, from museums.
+- **Drawn by code.** The page builds the castle from that map with [three.js](https://threejs.org), a piece at a time as you come near. Most stone and furniture, and all sound but one scream and one old carol, are made by arithmetic. Most paintings on the walls are real ones, from museums.
 - **Finished rooms.** The Great Hall, the Room of Requirement, the Gryffindor common room with its two dormitories, the headmaster's office and the library have their own source in `hall/`. They are fitted into the castle when it is built. `castle/app/tools/rooms.json` lists the newer ones.
 - **The outside.** `castle/outside` holds an earlier study of the grounds, with the lake and shore moved and three hours of the day. The grounds you walk in grew out of it. `npm run build:outside` still builds it, but it is not on the website.
 

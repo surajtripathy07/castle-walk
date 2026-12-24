@@ -1,6 +1,6 @@
 // Shapes and the one material for the gamekeeper's cabin: worn boxes, turned shapes, bent tubes, hanging cloth; firelight with shadows inside, the grounds' moon outside.
 // Stuff (low four bits): 0 stone, 1 wood with grain along x, 2 along y, 3 along z, 4 cloth, 5 copper and brass, 6 iron, 7 lit glass, 8 plain, 9 thin cloth with light behind, 10 embers, 11 a burning log. Add IN for a face that the fire lights instead of the moon.
-import * as THREE from 'three';
+import * as THREE from 'three'; import { XM_HUT, XM_HUT_DECL } from './xm_snow.js';
 export const ST = 0, WX = 1, WY = 2, WZ = 3, CLOTH = 4, BRASS = 5, IRON = 6, FLAME = 7, MATTE = 8, GLOW = 9, EMBER = 10, CHAR = 11, IN = 16;
 const enc = (v) => Math.round(Math.sqrt(Math.max(0, Math.min(1, v))) * 255);
 export const hsh = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -65,7 +65,7 @@ export function cabinMaterial(far) {
     void main(){ vec3 p=position; float k=floor(c.a*255.+.5), kk=mod(k,16.); vN=mat3(modelMatrix)*normal;
       if(kk>6.5&&kk<7.5){ float w=normal.y; p.x+=sin(uTime*9.+position.y*7.+position.z*13.)*.07*w; p.z+=sin(uTime*7.3+position.y*9.+position.x*11.)*.09*w; p.y+=sin(uTime*12.+position.z*17.+position.x*9.)*.10*w*w; vN=vec3(0.,w,0.); }
       vec4 w4=modelMatrix*vec4(p,1.); vW=w4.xyz; vO=position; vC=c.rgb*c.rgb; vK=k; gl_Position=projectionMatrix*viewMatrix*w4; }`,
-    `precision highp sampler2DArray; uniform sampler2DArray uT; uniform vec3 uSun,uSunD,uUp,uSide; uniform float uTime,uFl,uMoonIn; uniform vec3 uFire,uFireC,uLan,uLanC,uAmb; uniform vec4 uB0[8],uB1[8],uRoom; uniform vec3 uPane[3],uRoof; uniform float uAjar; varying vec3 vW,vN,vC,vO; varying float vK; ${far.COMMON}
+    `precision highp sampler2DArray; uniform sampler2DArray uT; uniform vec3 uSun,uSunD,uUp,uSide; uniform float uTime,uFl,uMoonIn; uniform vec3 uFire,uFireC,uLan,uLanC,uAmb; uniform vec4 uB0[8],uB1[8],uRoom; uniform vec3 uPane[3],uRoof; uniform float uAjar; varying vec3 vW,vN,vC,vO; varying float vK; ${far.COMMON} ${XM_HUT_DECL}
     float boxes(vec3 o, vec3 L){ vec3 d=L-o; float s=1.; for(int i=0;i<8;i++){ if(uB0[i].w<.5) continue; vec3 inv=1./(d+vec3(1e-5)), a=(uB0[i].xyz-o)*inv, b=(uB1[i].xyz-o)*inv, lo=min(a,b), hi=max(a,b); float t0=max(max(lo.x,lo.y),max(lo.z,.012)), t1=min(min(hi.x,hi.y),min(hi.z,1.)); s*=1.-smoothstep(0.,.045,t1-t0)*uB1[i].w; } return s; }
     void main(){ vec3 N=normalize(vN+vec3(0.,1e-6,0.)); if(dot(N,cameraPosition-vW)<0.) N=-N; float k=floor(vK+.5), inside=step(15.5,k), open_=uAjar*(1.-inside); k=mod(k,16.); { vec2 q=abs(vW.xz-uRoom.xy); if(q.x<uRoom.z&&q.y<uRoom.w&&vW.y<uRoof.y-q.y*uRoof.z-.05&&vW.y>uRoof.x-.1) inside=1.; } vec3 a=abs(N); vec2 uv=a.y>.7?vO.xz:(a.x>a.z?vO.zy:vO.xy); float n5=texture(uT,vec3(uv*.13,5.)).a; float sh=1., rough=1.; vec3 alb=vC;
       if(k>6.5&&k<7.5){ float y=vN.y; vec3 f=vC*(1.12+.2*sin(uTime*13.+vW.x*9.))*uFl*mix(1.,.6,y); gl_FragColor=vec4(air(f,vW),1.); ${far.OUT} return; }
@@ -77,7 +77,7 @@ export function cabinMaterial(far) {
       else if(k<5.5){ sh=.85+.3*n5; rough=0.; }
       else if(k<6.5){ sh=.8+.3*n5; rough=.5; }
       else if(k<8.5){ sh=.78+.44*texture(uT,vec3(uv*.9,5.)).a; }
-      vec3 V=normalize(cameraPosition-vW), li, sp=vec3(0.); float up=N.y*.5+.5;
+      ${XM_HUT} vec3 V=normalize(cameraPosition-vW), li, sp=vec3(0.); float up=N.y*.5+.5;
       vec3 out_=mix(uSide,uUp,up*up)*1.25+uSun*max(dot(N,uSunD),0.);
       { vec3 d=uFire-vW; float l=length(d); vec3 Ld=d/l; float sd=boxes(vW+N*.01,uFire), at=1./(1.+l*.5+l*l*.12), wrap=k>3.5&&k<4.5?.35:.12, nl=max((dot(N,Ld)+wrap)/(1.+wrap),0.);
         vec3 fire=uFireC*uFl*at*nl*sd; vec3 d2=uLan-vW; float l2=length(d2); vec3 L2=d2/l2; float nl2=max((dot(N,L2)+.25)/1.25,0.); vec3 lan=uLanC*nl2/(1.+l2*l2*.17);

@@ -37,7 +37,7 @@ export function skull(g, p, yaw, k = 1, col = [.74, .70, .58]) { const f = here(
 // A snake along points: thick in the middle, a flat head at the last of them.
 export function serpent(g, pts, r, m, col) { tube(g, pts, (t) => r * Math.min(1, .12 + t * 3.2) * (t > .93 ? .8 : 1), m, col, 8); const a = pts.at(-1), b = pts.at(-2), yaw = Math.atan2(a[0] - b[0], a[2] - b[2]); puff(g, a, [r * 1.25, r * .75, r * 1.9], yaw, .85, m, col, [9, 6]); }
 // A candle of any colour, its flame in any of the five hues (3 burns blue).
-export const taper = (g, P, p, h, r = .02, col = [.93, .88, .74], hue = 0, big = .36) => { g.lathe([[r, 0], [r * .92, h], [0, h]], 7, p, M.PLAIN, col); P.flames.push([p[0], p[1] + h + .03, p[2], hue * 10 + big]); };
+export const taper = (g, P, p, h, r = .02, col = [.93, .88, .74], hue = 0, big = .36) => { g.lathe([[r, 0], [r * .92, h], [0, h]], 7, p, M.PLAIN, col); P.flames.push([p[0], p[1] + h + .2 * big, p[2], hue * 10 + big]); };
 // Links from a hook down to whatever hangs.
 export function chain(g, a, y1, col = IRON) { const n = Math.max(1, Math.round((y1 - a[1]) / .085)); for (let i = 0; i < n; i++) { const y = mix(a[1], y1, i / n), w = i % 2 ? [.004, .016] : [.016, .004]; g.box(a[0] - w[0], a[0] + w[0], y, y + .062, a[2] - w[1], a[2] + w[1], M.IRON, col); } }
 // Stuff hung in folds between two points on a wall frame.

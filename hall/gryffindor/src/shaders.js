@@ -1,3 +1,4 @@
+import { XQ_FN, XQ_KIND } from './xq_shade.js';
 import * as L from './layout.js';
 const f = (v) => Number(v).toFixed(4);
 // The openings in the wall, written into GLSL from the same numbers the geometry and the baker use.
@@ -32,7 +33,7 @@ ${OPEN_GLSL}
 // and the moon itself, traced through the leading of whichever window it passes.
 export const LIGHT_LIB = /* glsl */`
 precision highp sampler3D;
-uniform sampler3D uVolF,uVolL,uVolS,uVolC; uniform float uCandle; uniform float uFire,uLampK,uSkyK,uMoonK,uRain,uSnow,uFlare; uniform vec2 uSway; uniform vec3 uFireCol,uLampCol,uSkyCol,uMoonCol,uMoonDir;
+uniform sampler3D uVolF,uVolL,uVolS,uVolC; uniform float uCandle; uniform float uFire,uLampK,uSkyK,uMoonK,uRain,uSnow,uXm,uFlare; uniform vec2 uSway; uniform vec3 uFireCol,uLampCol,uSkyCol,uMoonCol,uMoonDir;
 const vec3 VMIN=vec3(${L.VOL.min.map(f).join(',')}), VSIZE=vec3(${L.VOL.size.map(f).join(',')});
 ${WINS_GLSL}
 float lev(vec4 w,vec3 n){ return max(0.,w.a+2.*dot(w.xyz,n)); }
@@ -45,10 +46,12 @@ float moonIn(vec3 p){ vec3 d=uMoonDir; float Rg=${f(L.R + .72)}; vec2 o=p.xz,v=d
     float ti=(-b+sqrt(max(b*b-a*(dot(o,o)-${f(L.R * L.R)}),0.)))/a; vec3 hi=p+d*ti; float si=atan(sin(atan(hi.z,hi.x)-WA[i]),cos(atan(hi.z,hi.x)-WA[i]))*${f(L.R)}; ein*=smoothstep(soft,-soft,max(${f(L.WINS[0].sill)}-hi.y,archSd(vec2(si,hi.y),${f(L.WINS[0].hw)},${f(L.WINS[0].spring)},${f(L.WINS[0].apex)}))); if(ein<=0.) continue;
     float blur=.01+t*.02; vec2 q=vec2(s,h.y); vec2 g=abs(fract(vec2(q.x+q.y*.58,q.x-q.y*.58)/.21)-.5)*.21; float lead=mix(.35,1.,smoothstep(.0,.008+blur,min(g.x,g.y))); float bar=smoothstep(.012,.02+blur,abs(q.y-${f((L.WINS[0].sill + L.WINS[0].spring) / 2)})); vec2 rn=rainOn(q,uTime); m=max(m,(lead*bar*(1.-.55*rn.x)+rn.y*.8)*ein); }
   return m; }
+// At Christmas the fire is built up, so its light carries to the walls furthest from it without burning out the hearth.
+${L.KNEE ? '' : `float farFire(vec3 p){ return 1.+uXm*2.2*smoothstep(3.,10.,length(p.xz-vec2(${f(L.R)},0.))); }`}
 void sceneLight(vec3 p,vec3 n,out vec3 diff,out vec3 ldir,out vec3 lcol,out vec3 moon){
   vec3 q=(p+n*.14-VMIN)/VSIZE; vec4 wf=texture(uVolF,q),wl=texture(uVolL,q),ws=texture(uVolS,q),wc=texture(uVolC,q);
   // The fire's light leans with its flames, so the shadows it throws sway a little.
-  vec3 fd=wf.xyz+vec3(0.,uSway.x,uSway.y)*length(wf.xyz)*.35; float ef=max(0.,wf.a+2.*dot(fd,n))*uFire;
+  vec3 fd=wf.xyz+vec3(0.,uSway.x,uSway.y)*length(wf.xyz)*.35; float ef=max(0.,wf.a+2.*dot(fd,n))*uFire${L.KNEE ? '' : '*farFire(p)'};
   diff=uFireCol*ef+uLampCol*lev(wl,n)*uLampK+uSkyCol*lev(ws,n)*uSkyK+uLampCol*lev(wc,n)*uCandle; moon=vec3(0.); float nl=dot(n,uMoonDir); if(nl>0.&&uMoonK>0.) moon=uMoonCol*uMoonK*nl*moonIn(p)*.7;
   vec3 v=fd*uFire*uFireCol.r+wl.xyz*uLampK*uLampCol.r+wc.xyz*uCandle*uLampCol.r; ldir=normalize(v+n*.002); lcol=uFireCol*length(fd)*uFire*1.5+uLampCol*(length(wl.xyz)*uLampK+length(wc.xyz)*uCandle)*1.5; }
 float ggx(vec3 n,vec3 v,vec3 l,float r){ vec3 h=normalize(v+l); float a=r*r,a2=a*a,nh=max(dot(n,h),0.),nl=max(dot(n,l),0.),nv=max(dot(n,v),.04); float d=nh*nh*(a2-1.)+1.; return a2/(3.14159*d*d)*nl/(4.*mix(nl*nv,1.,.25)); }
@@ -107,7 +110,7 @@ in float vStep; uniform float uSlide;
 #ifdef STAIR
 ${STAIR_GLSL}
 #endif
-vec3 tri(vec3 p,vec3 n,float s,float k,out vec3 nn){ vec3 w=pow(abs(n),vec3(5.)); w/=w.x+w.y+w.z; p*=s; vec3 d=vec3(0.); nn=n;
+${XQ_FN}vec3 tri(vec3 p,vec3 n,float s,float k,out vec3 nn){ vec3 w=pow(abs(n),vec3(5.)); w/=w.x+w.y+w.z; p*=s; vec3 d=vec3(0.); nn=n;
   if(w.x>.02){ vec2 u=p.zy; d+=texture(uDiff,u).rgb*w.x; vec2 t=texture(uNor,u).rg*2.-1.; nn+=vec3(0.,t.y,t.x)*w.x*k; } if(w.y>.02){ vec2 u=p.xz; d+=texture(uDiff,u).rgb*w.y; vec2 t=texture(uNor,u).rg*2.-1.; nn+=vec3(t.x,0.,t.y)*w.y*k; } if(w.z>.02){ vec2 u=p.xy; d+=texture(uDiff,u).rgb*w.z; vec2 t=texture(uNor,u).rg*2.-1.; nn+=vec3(t.x,t.y,0.)*w.z*k; } nn=normalize(nn); return pow(d,vec3(2.2)); }
 float scrib(vec2 p,float lh,float seed){ float r=floor(p.y/lh); float y=(fract(p.y/lh)-.5)*lh; float len=.45+.5*h11(r*3.1+seed); float x=p.x; float wrd=step(.30,nz(vec2(x*6.+r*.37+seed,r*.171)).b+.12*step(.2,fract(x*31.+r*.3))); float k=sin(x*330.+r*9.)*.32+sin(x*517.+r*4.)*.26+sin(x*141.+seed)*.2; float d=abs(y-k*lh*.34); return smoothstep(lh*.15,lh*.05,d)*step(x,len)*wrd; }
 // Soot climbs above the fire and spreads under the beams.
@@ -236,6 +239,7 @@ ${WALKS}
   #elif KIND==12
     // Charred logs: black bark split into glowing cracks that breathe with the fire.
     vec2 u=vec2(atan(vL.z-vP.z*0.,vL.y)*.3,vP.z*2.+vP.y)+vI.x; float cr=nz(vP.yz*4.+vP.x*2.).r,cr2=nz(vP.zy*11.+vP.x*5.+3.).g; float crack=smoothstep(.04,.0,abs(cr-.5))+.6*smoothstep(.03,.0,abs(cr2-.5)); alb=vec3(.012,.01,.009)*(.6+.8*nz(vP.zy*7.).r); float under=smoothstep(.55,.25,vP.y)*(.4+.6*smoothstep(-.2,.6,-gn.y+.3)); float pulse=.65+.35*sin(uTime*1.7+vP.z*9.+cr*20.)*sin(uTime*.9+vP.y*7.); emi=vec3(1.8,.42,.06)*crack*(under*1.1+.35)*pulse*uFire*(.6+uFlare); emi+=vec3(.5,.12,.02)*under*smoothstep(.3,.7,cr2)*.25*uFire; rough=.9; ao=.12;
+${XQ_KIND.replace(/^\n|\n$/g, '')}
   #elif KIND==13
     // The bed of embers: cells of coal, each with its own slow glow.
     vec2 eq=vec2(vP.z+vP.y*.7,vP.x+vP.y*1.3); float lump=nz(eq*3.1).r*.6+nz(eq*7.3+vec2(vP.y*4.)).g*.4; float r=nz(eq*1.7+3.).r; float glow=smoothstep(.36,.62,lump)*(.55+.45*sin(uTime*(.5+r)+r*30.+lump*9.)); alb=vec3(.02); emi=mix(vec3(.6,.08,.01),vec3(2.4,.8,.15),glow*r)*glow*(1.-smoothstep(.45,.75,abs(vP.z)/.7))*uFire*2.2*(.7+uFlare*.6); rough=.95;
@@ -265,7 +269,7 @@ ${WALKS}
   diff*=.07; lcol*=.1;
   #endif
   #if KIND==4
-  { vec2 fu=vP.xz/${f(2 * L.FLOORMAP.r)}+.5; vec4 fm=texture(uFloorMap,fu); fm=fm*fm*uFloorMax; diff=uFireCol*fm.r*uFire*${L.KNEE ? '1.' : '1.7'}*(1.+.15*dot(uSway,vec2(1.)))+uLampCol*fm.g*uLampK+uSkyCol*fm.b*uSkyK+uLampCol*fm.a*uCandle; ${L.KNEE ? `diff/=1.+dot(diff,vec3(.33))*${f(L.KNEE)};` : ''} }
+  { vec2 fu=vP.xz/${f(2 * L.FLOORMAP.r)}+.5; vec4 fm=texture(uFloorMap,fu); fm=fm*fm*uFloorMax; diff=uFireCol*fm.r*uFire*${L.KNEE ? '1.' : '1.7*farFire(vP)'}*(1.+.15*dot(uSway,vec2(1.)))+uLampCol*fm.g*uLampK+uSkyCol*fm.b*uSkyK+uLampCol*fm.a*uCandle; ${L.KNEE ? `diff/=1.+dot(diff,vec3(.33))*${f(L.KNEE)};` : ''} }
   #endif
   #ifdef STEPS
   diff*=1.+uSlide*.25;
@@ -294,15 +298,18 @@ void main(){ float wa=WA[int(vW+.5)]; float s=atan(sin(atan(vP.z,vP.x)-wa),cos(a
   float cl=nz(vec2(az*1.2+uTime*.004,el*3.)).r*.7+nz(vec2(az*3.1-uTime*.006,el*7.)).g*.3; sky=mix(sky,vec3(.03,.035,.05)*(1.+pow(mu,6.)*6.*uMoonK)*(1.+uSnow),smoothstep(.45,.75,cl)*(.5+uRain*.5));
   if(uRain<.5&&uSnow<.5){ vec2 sg=vec2(az*90.,el*90.); vec2 gi=floor(sg); float st=step(.985,h12(gi))*smoothstep(.35,.0,length(fract(sg)-.5))*smoothstep(.05,.3,el); sky+=vec3(.8,.85,1.)*st*.6*(1.-smoothstep(.45,.7,cl)); }
   // land: far mountains, the forest's ragged edge, the lawn, the lake's glint
-  float hz=-.06+.05*nz(vec2(az*.6,.2)).r+.025*nz(vec2(az*2.3,.7)).g; float trees=hz+.025+.02*nz(vec2(az*14.,.3)).r+.012*nz(vec2(az*40.,.9)).g; vec3 c=sky;
+  float hz=-.06+.05*nz(vec2(az*.6,.2)).r+.025*nz(vec2(az*2.3,.7)).g; float trees=hz+.025+.02*nz(vec2(az*14.,.3)).r+.012*nz(vec2(az*40.,.9)).g; if(uXm>.5){ /* under snow the wood is a line of round heads, not of points */ float t1=az*15.,t2=az*26.+.4,d1=fract(t1)*2.-1.,d2=fract(t2)*2.-1.; trees=hz+.026+max((.010+.016*h12(vec2(floor(t1),3.)))*sqrt(1.-d1*d1),(.008+.014*h12(vec2(floor(t2),7.)))*sqrt(1.-d2*d2))+.0025*nz(vec2(az*70.,.9)).g; } vec3 c=sky;
   if(el<trees){ c=vec3(.006,.008,.01)*(1.+uSnow*2.); } if(el<hz-.02){ c=mix(vec3(.01,.014,.012),vec3(.09,.10,.13),uSnow); float lake=smoothstep(.0,.02,hz-.02-el)*smoothstep(-.35,-.15,el)*smoothstep(.3,.0,abs(az-${f(L.WINS[1].a)})-.2); c+=uMoonCol*lake*pow(mu+.05,8.)*.25*(.3+.7*nz(vec2(az*60.,el*200.+uTime*.3)).r)*uMoonK; }
   // the room is exposed for firelight, so the night outside must sit far below it
-  c*=.3;
+  c*=.3; if(uXm>.5&&el<trees){ float lit=dot(c,vec3(.33)); c=mix(c,vec3(.93,.99,1.08)*lit*(el<hz-.02?1.+1.5*smoothstep(.03,.15,lit):1.5),.85); /* by day the wood was painted from the horizon's own colour at about an eighth, so that colour can be had back for the haze it stands in; at night it is too dark for this to act */ if(el>hz-.02) c=mix(c,vec3(.93,.99,1.08)*lit*7.,smoothstep(.04,.12,lit)*(.42+.40*smoothstep(trees-.022,trees,el))); }
   vec2 hut=vec2(az-${f(L.WINS[0].a - .12)},el+.16); c+=vec3(1.8,.8,.25)*smoothstep(.007,.002,length(hut*vec2(1.,1.4)))+vec3(.4,.18,.05)*smoothstep(.04,.0,length(hut))*.3;
   if(uSnow>.01){ for(int k=0;k<2;k++){ vec2 sg=vec2(q.x*12.,q.y*7.+uTime*(.6+float(k)*.4))+float(k)*3.; vec2 gi=floor(sg); vec2 gf=fract(sg)-.5-vec2(sin(uTime+gi.y)*.25,0.); c+=vec3(.5,.55,.65)*smoothstep(.12,.0,length(gf))*step(.6,h12(gi))*uSnow*.25; } }
   if(uRain>.01){ float fall=smoothstep(.985,1.,nz(vec2(q.x*55.+q.y*3.,q.y*.4+uTime*4.)).r); c+=vec3(.03,.035,.045)*fall*uRain; float fl=pow(max(0.,sin(uTime*.37)*sin(uTime*.11+1.)),40.)*uRain; c+=vec3(.6,.7,1.)*fl*.5; }
   // snow banked in the bottom of each pane
-  c=mix(c,vec3(.32,.35,.42)*(.8+.4*nz(q*vec2(6.,1.)).r),smoothstep(.1+.05*nz(q*vec2(9.,1.)).g,.02,q.y-${f(L.WINS[0].sill)})*uSnow);
+  c=mix(c,vec3(.32,.35,.42)*(.8+.4*nz(q*vec2(6.,1.)).r),smoothstep(.1+.05*nz(q*vec2(9.,1.)).g,.02,q.y-${f(L.WINS[0].sill)})*max(uSnow,uXm));
+  // frost: ferns creeping in from the leads and the stone, only when it snows
+  if(uXm>.5){ /* feathers of ice growing out of the two lower corners, thin along the sill, the rest left clear */ vec2 k=vec2(${f(L.WINS[0].hw)}-abs(q.x),q.y-${f(L.WINS[0].sill)}); float r=length(k*vec2(1.,.80)),E=${f(L.WINS[0].hw)}*(1.02+.5*(nz(q*1.3+.2).r-.5)),a=atan(k.y,k.x)*4.2+.5*nz(q*2.1).g+step(0.,q.x)*.37,m=abs(fract(a)-.5),b=abs(fract(r*(15./${f(L.WINS[0].hw)})-m*3.2+h12(vec2(floor(a),2.)))-.5); float fern=max(smoothstep(.09,.0,m)*.9,smoothstep(.20,.03,b)*smoothstep(.5,.12,m)*.75)+.35*pow(1.-abs(nz(q*vec2(9.,11.)).g*2.-1.),4.); float cover=max(smoothstep(E,E*.12,r),.75*smoothstep(.17+.10*nz(q*vec2(3.,1.)).r,.0,k.y)); float fr=cover*(.22+.95*fern*smoothstep(0.,.5,cover)); c=mix(c,max(vec3(.24,.30,.42)*(.45+.8*fern),c*1.06+.03),clamp(fr,0.,.9)); }
+  else if(uSnow>.01){ vec2 fp=vec2(q.x+q.y*.58,q.x-q.y*.58)/.21,fd=fract(fp)-.5,fg=abs(fd)*2.; float edge=max(max(fg.x,fg.y)*.86,(fd.y-fd.x)*1.05+.18)-.42*h12(floor(fp)+3.)+.12; vec2 w=q+vec2(nz(q*4.).r,nz(q*4.+.3).g)*.09; float fern=pow(1.-abs(nz(w*vec2(11.,8.)).r*2.-1.),4.)*.7+pow(1.-abs(nz(w*vec2(27.,31.)).g*2.-1.),5.)*.6; float low=smoothstep(1.5,-.1,q.y-${f(L.WINS[0].sill)}); float fr=smoothstep(.92-.34*low*low,1.2-.2*low,edge+.4*nz(q*1.7).r-.1)*(.3+fern*1.1); c=mix(c,vec3(.24,.30,.42)*(.4+fern*.9),clamp(fr*max(uSnow,uXm),0.,.92)); }
   // the glass: old and uneven, leaded in diamonds, water on it; it catches the fire behind you
   vec2 g=abs(fract(vec2(q.x+q.y*.58,q.x-q.y*.58)/.21)-.5)*.21; float aa=fwidth(q.x)*1.2; float lead=smoothstep(.006,.009+aa,min(g.x,g.y)); float bar=smoothstep(.01,.016+aa,abs(q.y-${f((L.WINS[0].sill + L.WINS[0].spring) / 2)})); vec3 df,ld,lc,mo; sceneLight(vP-vec3(normalize(vP.xz),0.).xzy*0.,-normalize(vec3(vP.x,0.,vP.z)),df,ld,lc,mo);
   vec3 refl=df*.015+lc*.01; c=c*(1.-rn.x*.4)+rn.x*(df*.012+vec3(.006,.008,.011))+rn.y*(df*.04+vec3(.02,.025,.03))+refl*.6; vec3 leadC=vec3(.008,.007,.006)+df*.006; o=vec4(mix(leadC,c,lead*bar),1.); }`;
@@ -328,7 +335,7 @@ export const flameFrag = NOISE_LIB + `in vec2 q; in float vS; out vec4 o; unifor
   float a=texture(uNoise,vec2(p.x*.4+vS*3.,p.y*.35-t*.55)).r-.5, b=texture(uNoise,vec2(p.x*.9-vS*5.,p.y*.8-t*1.1)).g-.5, c2=texture(uNoise,vec2(p.x*2.+vS,p.y*1.9-t*2.1)).r-.5; p.x+=(a*.55+b*.3+c2*.12)*smoothstep(0.,.8,y);
   float w=.62*pow(clamp(1.-y,0.,1.),.85)*smoothstep(-.05,.18,y)*(.8+.4*sin(t*3.+vS*20.)); float d=1.-abs(p.x)/max(w,.001); float body=smoothstep(0.,.45,d+b*.8*y-y*.2)*step(0.,y); float tips=smoothstep(.5,1.,y)*smoothstep(.35,.6,c2+.5); body*=1.-tips*.8; float core=smoothstep(.3,1.,d-y*.7+a*.3);
   vec3 col=mix(vec3(1.7,.30,.035),vec3(4.2,1.75,.32),core)*body*mix(1.,.35,y)*(.55+.6*uFire+.5*uFlare); o=vec4(col,0.); }`;
-export const candleVert = NOISE_LIB + `in vec4 aPos; out vec2 q; out float vS; uniform float uCandle; void main(){ q=position.xy; vS=fract(aPos.x*7.3+aPos.z*3.1); vec4 vc=viewMatrix*vec4(aPos.xyz+vec3(0.,.034,0.),1.); vc.xy+=q*.16*aPos.w; vc.xyz*=1.-.03/max(length(vc.xyz),.2); gl_Position=projectionMatrix*vc; if(uCandle<.02) gl_Position=vec4(2.,2.,2.,1.); }`;
+export const candleVert = NOISE_LIB + `in vec4 aPos; out vec2 q; out float vS; uniform float uCandle; void main(){ q=position.xy; vS=fract(aPos.x*7.3+aPos.z*3.1); vec4 vc=viewMatrix*vec4(aPos.xyz+vec3(0.,.034-.052*aPos.w,0.),1.); vec3 ray=normalize(vc.xyz), up=(viewMatrix*vec4(0.,1.,0.,0.)).xyz; up-=ray*dot(up,ray); float ul=length(up); up=ul>.01?up/ul:vec3(0.,1.,0.); vc.xyz+=(cross(ray,up)*q.x+up*(q.y+.325)*max(ul,.42))*.16*aPos.w; vc.xyz*=1.-.03/max(length(vc.xyz),.2); gl_Position=projectionMatrix*vc; if(uCandle<.02) gl_Position=vec4(2.,2.,2.,1.); }`;
 export const candleFrag = NOISE_LIB + `in vec2 q; in float vS; out vec4 o; uniform float uCandle; void main(){ float t=uTime,y=q.y*.16/.052*.5+.5,h=.88+.10*sin(t*5.1+vS*70.)*sin(t*3.3+vS*23.),yy=y/h; float x=q.x*.16/.0165-(sin(t*3.1+vS*50.)*.5+sin(t*7.7+vS*91.)*.25)*y*y*.4; float w=.81*pow(max(yy,0.),.42)*pow(max(1.-yy,0.),.62); float e=(yy>0.&&yy<1.)?1.-smoothstep(w*.5,w,abs(x)):0.; vec3 c=mix(vec3(5.,1.9,.40),vec3(9.,5.4,2.0),smoothstep(0.,.8,e)*smoothstep(.1,.45,yy)); c=mix(vec3(.25,.18,.35),c,smoothstep(.02,.24,yy)); float r=length(q); c=c*e+vec3(1.,.44,.11)*(exp(-r*r*34.)*.30+exp(-r*5.)*.14)*smoothstep(1.,.5,r); o=vec4(c*uCandle,0.); }`;
 // Sparks: most go up the flue, a few jump out over the hearth when the fire flares.
 export const sparkVert = NOISE_LIB + `in vec3 aR; out vec3 vC; uniform float uPxH,uFire,uFlare; void main(){ float life=1.2+aR.x*1.6, t=mod(uTime*(.8+aR.y*.4)+aR.z*9.,life), k=t/life; float out1=step(.82,aR.z)*(.3+uFlare); vec3 p=vec3(${f(L.R - L.FIRE.breastD + .45)}+(aR.x-.5)*.3-out1*k*1.3,.35+t*(.55+aR.y*.6)*(1.-out1*.3)-out1*k*k*1.2,(aR.y-.5)*1.1+sin(t*3.+aR.x*20.)*.08); vec4 vc=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*vc; float px=uPxH*projectionMatrix[1][1]/max(-vc.z,.2); gl_PointSize=clamp(.012*px,1.,5.); float live=(1.-k)*(1.-k)*step(aR.y,.35+uFire*.5+uFlare)*(p.y<${f(L.FIRE.h + .3)}||p.x>${f(L.R - L.FIRE.breastD + .2)}?1.:0.)*step(.0,p.y-.05); vC=vec3(3.,1.,.2)*live*(.5+.5*sin(uTime*20.+aR.x*99.))*min(1.,uFire*1.5); if(live<.01) gl_Position=vec4(2.,2.,2.,1.); }`;

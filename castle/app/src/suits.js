@@ -1,12 +1,12 @@
 // Suits of armour that stir while somebody is near and has seen them: the helmet follows the visitor about, and every few seconds the visor creaks up and drops, the hands lift the weapon, turn it and thump it down, or the helmet looks away and back.
 // The plate stays in the castle's own meshes; armour.js marks the moving parts and the castle's vertex stage turns them, so only four suits can be moving at once; the rest wait their turn.
-import * as THREE from 'three';
+import * as THREE from 'three'; import { XMAS } from './season.js'; import { makeCarol } from './xu_carol.js';
 
-const NEAR = 6, LEAVE = 7.5, SEEN = .86, UP = new THREE.Vector3(0, 1, 0), KINDS = ['lift', 'grip', 'glance'];
+const NEAR = 6, LEAVE = 7.5, FAR = 10.5, SEEN = .86, UP = new THREE.Vector3(0, 1, 0), KINDS = ['lift', 'grip', 'glance'];
 const ease = (x) => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 
 export function makeSuits({ U, places, calm, creak, peeves, marks }) {
-  const suits = [], seen = new Map(), slots = [null, null, null, null], m4 = new THREE.Matrix4(), m5 = new THREE.Matrix4(), axis = new THREE.Vector3(), v = new THREE.Vector3();
+  const suits = [], seen = new Map(), slots = [null, null, null, null], m4 = new THREE.Matrix4(), m5 = new THREE.Matrix4(), axis = new THREE.Vector3(), v = new THREE.Vector3(), carol = XMAS ? makeCarol({ suits, U, creak }) : null;
   const each = (pl) => { if (seen.get(pl.id) === pl.group) return; seen.set(pl.id, pl.group); for (let i = suits.length; i--;) if (suits[i].pl === pl.id) suits.splice(i, 1); if (!pl.suits) return;
     const M = pl.group.matrixWorld, p = (a) => new THREE.Vector3(...a).applyMatrix4(M), d = (a) => new THREE.Vector3(...a).transformDirection(M);
     for (const s of pl.suits) { const at = p(s.at), fwd = d(s.fwd).setY(0).normalize(); suits.push({ pl: pl.id, at, helm: p(s.helm), hinge: p(s.hinge), grip: p(s.grip), fwd, tip: new THREE.Vector3(-fwd.z, 0, fwd.x), visor: s.visor, r: .62 * s.big, kind: null, last: null, t: 0, on: false, next: 0, gone: 9, yaw: 0, pitch: 0, vis: 0, twist: 0, lift: 0, side: 1, rattle: 0 }); }
@@ -26,11 +26,11 @@ export function makeSuits({ U, places, calm, creak, peeves, marks }) {
       if (s.visor) s.vis = s.lv; else s.pitch = s.lv; return true; }
     if (s.kind === 'grip') { const to = .5 * s.side, up = .05; if (t < .6) { const k = ease(t / .6); s.twist = to * k; s.lift = up * k; } else if (t < 1.1) { s.twist = to; s.lift = up; } else if (t < 1.22) { const k = (t - 1.1) / .12; s.lift = up * (1 - k * k); if (!s.dropped) { s.dropped = true; creak(near01, 'clunk'); } } else if (t < 2.2) s.lift = 0; else { s.twist -= clamp(s.twist, -.45 * dt, .45 * dt); if (Math.abs(s.twist) < .002) { s.twist = 0; return false; } } return true; }
     return false; };
-  const write = (i, s) => { const a = U.uArm.value[i], M = U.uArmM.value; if (!s) { a.w = 0; return; } a.set(s.at.x, s.at.y, s.at.z, s.r);
+  const write = (i, s) => { const a = U.uArm.value[i], M = U.uArmM.value; if (!s) { a.w = 0; carol?.pose(i, null); return; } a.set(s.at.x, s.at.y, s.at.z, s.r);
     const jy = s.rattle ? .045 * Math.sin(s.rt * 47) * s.rattle : 0, jp = s.rattle ? .03 * Math.sin(s.rt * 61) * s.rattle : 0, h = s.helm, g = s.grip;
     M[i * 3].makeTranslation(h.x, h.y, h.z).multiply(m4.makeRotationY(s.yaw + jy)).multiply(m5.makeRotationAxis(s.tip, s.pitch + jp)).multiply(m4.makeTranslation(-h.x, -h.y, -h.z));
     M[i * 3 + 1].copy(M[i * 3]).multiply(m4.makeTranslation(s.hinge.x, s.hinge.y, s.hinge.z)).multiply(m5.makeRotationAxis(s.tip, s.vis)).multiply(m4.makeTranslation(-s.hinge.x, -s.hinge.y, -s.hinge.z));
-    M[i * 3 + 2].makeTranslation(g.x, g.y + s.lift, g.z).multiply(m4.makeRotationY(s.twist)).multiply(m5.makeTranslation(-g.x, -g.y, -g.z)); };
+    M[i * 3 + 2].makeTranslation(g.x, g.y + s.lift, g.z).multiply(m4.makeRotationY(s.twist)).multiply(m5.makeTranslation(-g.x, -g.y, -g.z)); carol?.pose(i, s); };
   return {
     suits, named: (name) => suits.find(s => s.mark === name),
     step(dt, eye) {
@@ -40,12 +40,13 @@ export function makeSuits({ U, places, calm, creak, peeves, marks }) {
       for (const s of suits) { const dy = Math.abs(eye.y - s.at.y - 1.5), d = dy < 2.5 ? Math.hypot(eye.x - s.at.x, eye.z - s.at.z) : 1e9; s.d = d;
         const was = s.rattle; s.rattle = drum && Math.hypot(drum[0] - s.at.x, drum[1] - s.at.z) < 2.6 ? Math.min(1, was + dt * 4) : Math.max(0, was - dt * 3); s.rt = (s.rt || 0) + dt;
         const f = U.uFwd.value; s.view = d < 1 || (f.x * (s.at.x - eye.x) + f.z * (s.at.z - eye.z)) / d > SEEN * Math.hypot(f.x, f.z);
-        if (d < NEAR && s.view && !s.on) want.push(s); if (d > LEAVE) s.on = false;
+        const sings = XMAS && s.visor, out = (eye.x - s.at.x) * s.fwd.x + (eye.z - s.at.z) * s.fwd.z; s.front = sings && out > .2 && out < 5; /* in the same stretch of corridor, whichever way the visitor looks: a song is heard, not only seen */
+        if (d < (sings ? FAR : NEAR) && (s.view || s.front) && !s.on) want.push(s); if (d > (sings ? FAR + 2 : LEAVE)) s.on = false; s.rank = d - (sings ? 3 : 0);
         if (!rest(s)) busy.push(s); /* s.hold, set only by the picture tools, freezes a pose */ }
       // Four at most, and the nearest: one further off goes back to rest before its turn passes to another.
-      const first = [...suits.filter(s => s.on), ...want].sort((a, b) => a.d - b.d - (a.on - b.on)).slice(0, 4); for (const s of suits) if (s.on && !first.includes(s)) s.on = false; let free = 4 - busy.length;
+      const first = [...suits.filter(s => s.on), ...want].sort((a, b) => a.rank - b.rank - (a.on - b.on)).slice(0, 4); for (const s of suits) if (s.on && !first.includes(s)) s.on = false; let free = 4 - busy.length;
       for (const s of first) if (!s.on && (free > 0 || busy.includes(s))) { if (!busy.includes(s)) { busy.push(s); free--; } s.on = true; s.next = .5 + Math.random() + (s === first[0] ? 0 : .8 + Math.random() * 1.5); }
       busy.sort((a, b) => slots.includes(b) - slots.includes(a) || a.d - b.d); busy = busy.slice(0, 4);
-      for (let i = 0; i < 4; i++) { const s = busy[i] || null; if (s) { const near01 = clamp(1 - s.d / 8, 0, 1); if (!s.hold) { follow(s, dt, eye, near01); if (s.kind) { if (!move(s, dt, near01)) { s.kind = null; s.next = 1.2 + Math.random() * 2; } } else if (s.on && (s.next = Math.max(s.next - dt, s.view ? 0 : .3)) <= 0) { s.kind = s.last = pick(s); s.t = 0; s.dropped = false; s.side = Math.random() < .5 ? -1 : 1; } } if (rest(s)) { slots[i] = null; write(i, null); continue; } } slots[i] = s; write(i, s); } },
+      for (let i = 0; i < 4; i++) { const s = busy[i] || null; if (s) { const near01 = clamp(1 - s.d / 8, 0, 1); if (!s.hold) { follow(s, dt, eye, near01); if (carol?.turn(s, dt, near01)); else if (s.kind) { if (!move(s, dt, near01)) { s.kind = null; s.next = 1.2 + Math.random() * 2; } } else if (s.on && (s.next = Math.max(s.next - dt, s.view ? 0 : .3)) <= 0) { s.kind = s.last = pick(s); s.t = 0; s.dropped = false; s.side = Math.random() < .5 ? -1 : 1; } } if (rest(s)) { slots[i] = null; write(i, null); continue; } } slots[i] = s; write(i, s); } },
   };
 }

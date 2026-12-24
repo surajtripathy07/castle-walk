@@ -1,0 +1,3 @@
+// The room's own page: the stand-in host from castle/host.js runs the same start(HX) the castle runs.
+import * as THREE from 'three'; import { alone } from './host.js'; import * as GEO from './geo.js'; import { start } from './main.js'; import { noiseTexture } from './noise.js';
+alone({ THREE, start, geo: GEO, noise: noiseTexture, id: 'headmaster', names: {} }).catch((e) => { console.error(e); const m = document.getElementById('loadmsg'); if (m) m.textContent = /WebGL|context/i.test(e.message) ? 'This room needs WebGL 2, which this browser has turned off.' : 'The office could not be opened. Reload to try again.'; document.getElementById('load')?.classList.add('failed'); });

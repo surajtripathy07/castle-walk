@@ -1,0 +1,2 @@
+// The season, readable everywhere this file runs: the page, the builder's worker (engine.js hands it down) and node (plain, unless YULE=1).
+export const YULE = globalThis.YULE ?? (typeof window !== 'undefined' && typeof location !== 'undefined' ? (() => { let v = new URLSearchParams(location.search).get('season'); if (!v) try { v = localStorage.getItem('castle-season'); } catch { } return (v || (window.name.match(/\ncastle-season=(\w+)/) || [])[1] || 'christmas') === 'christmas'; })() : typeof process !== 'undefined' && process.env?.YULE === '1');

@@ -1,4 +1,4 @@
-import * as L from './layout.js';
+import * as L from './layout.js'; import { XO_GLASS_FN, XO_GLOW, XO_SURF } from './xo_snow.js';
 const f = (v) => Number(v).toFixed(4);
 // The openings in the wall, written into GLSL from the same numbers the geometry and the baker use.
 const OPEN_GLSL = (() => { const lines = [`float archSd(vec2 q,float hw,float sp,float ap){ float H=ap-sp,c=(H*H-hw*hw)/(2.*hw),R0=hw+c; return q.y<sp?abs(q.x)-hw:length(vec2(abs(q.x)+c,q.y-sp))-R0; }`, `float wallSd(float a,float y){ float d=1e9,s;`];
@@ -73,7 +73,7 @@ void main(){ vec4 p=vec4(position,1.); vec3 n=normal; vS=vec3(1.); vI=vec4(0.); 
   vCell=aCell; vEyeA=aEyeA; vEyeB=aEyeB; vId=aId;
   #endif
   #ifdef BREATHE
-  // the bird's sides rise and fall; his head and feet stay still
+  // the bird's sides rise and fall; the visitor's head and feet stay still
   p.xyz=vec3(0.,.28,0.)+(p.xyz-vec3(0.,.28,0.))*(1.+.016*sin(uTime*.85)*smoothstep(.04,.18,p.y)*smoothstep(.55,.36,p.y)*vec3(1.,.7,.6));
   #endif
   #ifdef USE_INSTANCING
@@ -91,7 +91,7 @@ vec3 tri(vec3 p,vec3 n,float s,float k,out vec3 nn){ vec3 w=pow(abs(n),vec3(5.))
 float scrib(vec2 p,float lh,float seed){ float r=floor(p.y/lh); float y=(fract(p.y/lh)-.5)*lh; float len=.45+.5*h11(r*3.1+seed); float x=p.x; float wrd=step(.30,nz(vec2(x*6.+r*.37+seed,r*.171)).b+.12*step(.2,fract(x*31.+r*.3))); float k=sin(x*330.+r*9.)*.32+sin(x*517.+r*4.)*.26+sin(x*141.+seed)*.2; float d=abs(y-k*lh*.34); return smoothstep(lh*.15,lh*.05,d)*step(x,len)*wrd; }
 // Soot climbs the wall above the fire and thins out before the dome (carried on by angle alone it drew a black wedge to the boss).
 float soot(vec3 p){ ${L.FIRE.w > 0 ? '' : 'return 0.;'} float a=abs(atan(p.z,p.x)); return smoothstep(.55,.0,a)*smoothstep(1.2,3.6,p.y)*smoothstep(${f(L.H + .2)},${f(L.H - 2.2)},p.y)*.55+smoothstep(.3,.0,a)*smoothstep(1.3,1.9,p.y)*.35+smoothstep(${f(L.H - 1.0)},${f(L.CEIL)},p.y)*.35; }
-void main(){
+${XO_GLOW}void main(){
   vec3 v=normalize(cameraPosition-vP),n=normalize(vN); if((gl_FrontFacing?1.:-1.)*uFlip<0.) n=-n; vec3 gn=n;
   vec3 alb=vec3(.3),diff,ldir,lcol,moon,emi=vec3(0.),sheen=vec3(0.); float rough=.8,metal=0.,ao=1.,refl=0.; vec2 suv=gl_FragCoord.xy/uRes; float mid=nz(vP.xz*.21+vP.y*.17).r;
   #if KIND==0
@@ -244,13 +244,16 @@ void main(){
   #ifdef SIMPLE
     alb=SIMPLE; rough=SROUGH; metal=0.; refl=0.;
   #endif
-  sceneLight(vP,n,diff,ldir,lcol,moon);
+${XO_SURF}  sceneLight(vP,n,diff,ldir,lcol,moon);
   #ifdef SOOT
   // the baked probes here sit almost in the flames; the firebox's own faces mostly see them edge-on or from behind the logs
   diff*=.07; lcol*=.1;
   #endif
   #if KIND==4
   { vec2 fu=vP.xz/${f(2 * L.FLOORMAP.r)}+.5; vec4 fm=texture(uFloorMap,fu); fm=fm*fm*uFloorMax; diff=uFireCol*fm.r*uFire*(1.+.15*dot(uSway,vec2(1.)))+uLampCol*fm.g*uLampK+uSkyCol*fm.b*uSkyK+uLampCol*fm.a*uCandle; }
+  #endif
+  #ifdef XSNOW
+  diff+=uSkyCol*xoBlue()*uSkyK*xoCold(vP,gn)+uLampCol*uLampK*xoGlow(vP);
   #endif
   vec3 f0=mix(vec3(.04),alb,metal); float nv=max(dot(n,v),0.); vec3 F=f0+(max(vec3(1.-rough),f0)-f0)*pow(1.-nv,5.);
   { float oK=smoothstep(6.98,7.06,vP.z+gn.z*.14); refl*=mix(1.,.12,oK); rough=mix(rough,max(rough,metal>.5?.6:.36),oK); } /* the room's reflection does not belong on the stair side of the door */
@@ -272,7 +275,7 @@ void main(){
 // The view through the glass: the grounds by night or at first light, the forest's edge, the lake, and far off the Quidditch hoops (B5 c37).
 export const glassVert = /* glsl */`in float aWin; out vec3 vP; out vec2 vQ; flat out float vW; void main(){ vec4 p=modelMatrix*vec4(position,1.); vP=p.xyz; vW=aWin; vQ=vec2(uv.x,p.y); gl_Position=projectionMatrix*viewMatrix*p; }`;
 export const glassFrag = NOISE_LIB + LIGHT_LIB + /* glsl */`in vec3 vP; in vec2 vQ; flat in float vW; out vec4 o; uniform float uDawn,uDusk;
-void main(){ float wa=WA[int(vW+.5)]; float s=atan(sin(atan(vP.z,vP.x)-wa),cos(atan(vP.z,vP.x)-wa))*${f(L.R + .72)}; vec2 q=vec2(s,vP.y);
+${XO_GLASS_FN}void main(){ float wa=WA[int(vW+.5)]; float s=atan(sin(atan(vP.z,vP.x)-wa),cos(atan(vP.z,vP.x)-wa))*${f(L.R + .72)}; vec2 q=vec2(s,vP.y);
   vec3 d=normalize(vP-cameraPosition); d.xz+=(nz(q*3.).rg-.5)*.012; d=normalize(d);
   float el=d.y, az=atan(d.z,d.x); if(az<0.) az+=6.2832; float hz=-.07+.05*nz(vec2(az*.6,.2)).r+.03*nz(vec2(az*2.3,.7)).g;
   vec3 sky=mix(vec3(.014,.02,.04),vec3(.045,.065,.12),smoothstep(-.1,.6,el)); float mu=max(dot(d,uMoonDir),0.);
@@ -287,12 +290,18 @@ void main(){ float wa=WA[int(vW+.5)]; float s=atan(sin(atan(vP.z,vP.x)-wa),cos(a
   float mt=hz+.05+.05*nz(vec2(az*1.1,.4)).r+.02*nz(vec2(az*5.,.1)).g; vec3 c=sky; vec3 landK=vec3(1.)+uDawn*vec3(5.,7.,6.)+uDusk*vec3(1.5,1.5,2.5);
   if(el<mt) c=mix(vec3(.012,.016,.026),sky,.25)*mix(1.,1.6,uDawn);
   float trees=hz+.012+.016*nz(vec2(az*14.,.3)).r+.01*nz(vec2(az*40.,.9)).g; if(el<trees) c=vec3(.005,.007,.008)*landK;
+  #ifdef XM
+  trees=xoTrees(az,hz);
+  #endif
   if(el<hz-.012){ c=vec3(.008,.012,.010)*landK*(.8+.5*nz(vec2(az*9.,el*30.)).r); float lake=smoothstep(.0,.03,hz-.03-el)*smoothstep(-.4,-.18,el)*smoothstep(.34,.0,abs(az-${f(L.WINS[1].a - .12)})); c=mix(c,(sky*.5+uMoonCol*pow(mu+.05,8.)*.3*(.3+.7*nz(vec2(az*60.,el*200.+uTime*.3)).r)*uMoonK)*(1.+uDawn),lake*.85); }
   // the Quidditch pitch far off: three tall hoops at each end, pale against the dark
   { vec2 pq=vec2((az-${f(L.WINS[2].a - .06)})*26.,(el-hz+.075)*26.); for(int e=0;e<2;e++){ for(int k=0;k<3;k++){ vec2 hc=vec2((e==0?-1.:1.)*1.5+float(k-1)*.16,(k==1?.62:.5)); float ring=smoothstep(.022,.008,abs(length((pq-hc)*vec2(1.,1.))-.055)); float pole=smoothstep(.012,.004,abs(pq.x-hc.x))*step(pq.y,hc.y-.055)*step(.0,pq.y); c+=(vec3(.05,.055,.07)+uMoonCol*.012*uMoonK)*(1.+uDawn*3.)*max(ring,pole); } } }
   c*=mix(.3,.5,uDawn);
   // one lit window far below: the gamekeeper's hut
   vec2 hut=vec2(az-${f(L.WINS[0].a + .1)},el-hz+.11); c+=(vec3(1.8,.8,.25)*smoothstep(.006,.002,length(hut*vec2(1.,1.4)))+vec3(.4,.18,.05)*smoothstep(.035,.0,length(hut))*.3)*(1.-uDawn);
+  #ifdef XM
+  c=xoOutside(c,sky,d,el,az,hz,mt,cl,mu,q,wa);
+  #endif
   // the glass: old and uneven, leaded in diamonds; it catches the room's light
   vec2 g=abs(fract(vec2(q.x+q.y*.58,q.x-q.y*.58)/.21)-.5)*.21; float aa=fwidth(q.x)*1.2; float lead=smoothstep(.006,.009+aa,min(g.x,g.y)); float bar=smoothstep(.01,.016+aa,abs(q.y-${f((L.WINS[0].sill + L.WINS[0].spring) / 2)})); vec3 df,ld,lc,mo; sceneLight(vP,-normalize(vec3(vP.x,0.,vP.z)),df,ld,lc,mo);
   c+=(df*.012+lc*.008)*.6*(.6+.8*nz(q*2.).r); vec3 leadC=vec3(.008,.007,.006)+df*.006; o=vec4(mix(leadC,c,lead*bar),1.); }`;
@@ -317,7 +326,7 @@ export const flameFrag = NOISE_LIB + `in vec2 q; in float vS; out vec4 o; unifor
   float a=texture(uNoise,vec2(p.x*.4+vS*3.,p.y*.35-t*.55)).r-.5, b=texture(uNoise,vec2(p.x*.9-vS*5.,p.y*.8-t*1.1)).g-.5, c2=texture(uNoise,vec2(p.x*2.+vS,p.y*1.9-t*2.1)).r-.5; p.x+=(a*.55+b*.3+c2*.12)*smoothstep(0.,.8,y);
   float w=.62*pow(clamp(1.-y,0.,1.),.85)*smoothstep(-.05,.18,y)*(.8+.4*sin(t*3.+vS*20.)); float d=1.-abs(p.x)/max(w,.001); float body=smoothstep(0.,.45,d+b*.8*y-y*.2)*step(0.,y); float tips=smoothstep(.5,1.,y)*smoothstep(.35,.6,c2+.5); body*=1.-tips*.8; float core=smoothstep(.3,1.,d-y*.7+a*.3);
   vec3 col=mix(vec3(1.7,.30,.035),vec3(4.2,1.75,.32),core)*body*mix(1.,.35,y)*(.55+.6*uFire+.5*uFlare); o=vec4(col,0.); }`;
-export const candleVert = NOISE_LIB + `in vec4 aPos; out vec2 q; out float vS; uniform float uCandle; void main(){ q=position.xy; vS=fract(aPos.x*7.3+aPos.z*3.1); vec4 vc=viewMatrix*vec4(aPos.xyz+vec3(0.,.034,0.),1.); vc.xy+=q*.16*aPos.w; vc.xyz*=1.-.03/max(length(vc.xyz),.2); gl_Position=projectionMatrix*vc; if(uCandle<.02) gl_Position=vec4(2.,2.,2.,1.); }`;
+export const candleVert = NOISE_LIB + `in vec4 aPos; out vec2 q; out float vS; uniform float uCandle; void main(){ q=position.xy; vS=fract(aPos.x*7.3+aPos.z*3.1); vec4 vc=viewMatrix*vec4(aPos.xyz+vec3(0.,.034-.052*aPos.w,0.),1.); vec3 ray=normalize(vc.xyz), up=(viewMatrix*vec4(0.,1.,0.,0.)).xyz; up-=ray*dot(up,ray); float ul=length(up); up=ul>.01?up/ul:vec3(0.,1.,0.); vc.xyz+=(cross(ray,up)*q.x+up*(q.y+.325)*max(ul,.42))*.16*aPos.w; vc.xyz*=1.-.03/max(length(vc.xyz),.2); gl_Position=projectionMatrix*vc; if(uCandle<.02) gl_Position=vec4(2.,2.,2.,1.); }`;
 export const candleFrag = NOISE_LIB + `in vec2 q; in float vS; out vec4 o; uniform float uCandle; void main(){ float t=uTime,y=q.y*.16/.052*.5+.5,h=.88+.10*sin(t*5.1+vS*70.)*sin(t*3.3+vS*23.),yy=y/h; float x=q.x*.16/.0165-(sin(t*3.1+vS*50.)*.5+sin(t*7.7+vS*91.)*.25)*y*y*.4; float w=.81*pow(max(yy,0.),.42)*pow(max(1.-yy,0.),.62); float e=(yy>0.&&yy<1.)?1.-smoothstep(w*.5,w,abs(x)):0.; vec3 c=mix(vec3(5.,1.9,.40),vec3(9.,5.4,2.0),smoothstep(0.,.8,e)*smoothstep(.1,.45,yy)); c=mix(vec3(.25,.18,.35),c,smoothstep(.02,.24,yy)); float r=length(q); c=c*e+vec3(1.,.44,.11)*(exp(-r*r*34.)*.30+exp(-r*5.)*.14)*smoothstep(1.,.5,r); o=vec4(c*uCandle,0.); }`;
 // Sparks: most go up the flue, a few jump out over the hearth when the fire flares.
 export const sparkVert = NOISE_LIB + `in vec3 aR; out vec3 vC; uniform float uPxH,uFire,uFlare; void main(){ float life=1.2+aR.x*1.6, t=mod(uTime*(.8+aR.y*.4)+aR.z*9.,life), k=t/life; float out1=step(.82,aR.z)*(.3+uFlare); vec3 p=vec3(${f(L.R - L.FIRE.breastD + .45)}+(aR.x-.5)*.3-out1*k*1.3,.35+t*(.55+aR.y*.6)*(1.-out1*.3)-out1*k*k*1.2,(aR.y-.5)*1.1+sin(t*3.+aR.x*20.)*.08); vec4 vc=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*vc; float px=uPxH*projectionMatrix[1][1]/max(-vc.z,.2); gl_PointSize=clamp(.012*px,1.,5.); float live=(1.-k)*(1.-k)*step(aR.y,.35+uFire*.5+uFlare)*(p.y<${f(L.FIRE.h + .3)}||p.x>${f(L.R - L.FIRE.breastD + .2)}?1.:0.)*step(.0,p.y-.05); vC=vec3(3.,1.,.2)*live*(.5+.5*sin(uTime*20.+aR.x*99.))*min(1.,uFire*1.5); if(live<.01) gl_Position=vec4(2.,2.,2.,1.); }`;

@@ -6,6 +6,7 @@ import * as GEO from './geo.js';
 import { makeTapestry, rugCanvas } from './tapestry.js';
 import { makeStag } from './stagrun.js';
 import { makeSound } from './sound.js';
+import { makeDeco } from './xp_deco.js';
 
 const $ = (id) => document.getElementById(id), Q = new URLSearchParams(location.search), shot = Q.has('shot'), reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || Q.has('reduced');
 const touch = matchMedia('(pointer: coarse)').matches, phone = touch && Math.min(innerWidth, innerHeight) < 700, hi = Q.has('lo') ? false : !phone;
@@ -54,6 +55,7 @@ async function start() {
   const sc = C0[L.SCARF]; one(pr0.scarf, M.knit, sc[0], 0, sc[1], .5); const ob = (x, y, z, a) => { one(pr0.pages, M.page, x, y + .008, z, a, 0, 0, 1.1); one(pr0.cover, M.book, x, y, z, a, 0, 0, 1.1); }; ob(.42, .012, -6.28, .45); one(pr0.wand, M.wood, .05, .018, -5.85, 0, 1.5708, 1.2); ob(-.2, .012, -11.95, -2.2);
   for (const [x, z, k] of [[-2.75, -5.3, 0], [-2.60, -5.42, 0], [.15, -12.65, 1], [-.95, -6.0, 1], [-.28, -3.80, 1]]) one(k ? pr0.mug : pr0.bottle, k ? M.mug : M.bottle, x, .01, z, x * 3); one(pr0.bottle, M.bottle, -2.45, .05, -5.05, 1, 1.5708); one(pr0.ink, M.ink, .50, .012, -4.28); one(pr0.quill, M.quill, .50, .03, -4.28, .3, .3);
   { const x = 1.62, y = 1.62, z = -.66; one(pr0.board, M.wood, x, y, z, Math.PI); one(pr0.curl, M.list, x, y, z - .004, Math.PI); for (const [a, b] of [[-.13, .225], [.13, .23]]) one(pr0.pin, M.gold, x + a, y + b, z - .025); }
+  const deco = typeof HX !== 'undefined' && HX.xmas ? makeDeco({ add, mat, X, G, room, cv, one, M, GEO, hi, reduced }) : null;
   const cd = GEO.buildCandles(); add(room, cd.wax, M.wax); add(room, cd.dish, M.gold);
   add(cor, GEO.wallGrid(hi), M.wall); add(cor, GEO.doorPatch(hi), M.patch); const tg = GEO.surface(hi ? 150 : 80, 24, (u, v) => [3.1 - 6.2 * u, 3.42 - 2.8 * v, 3.50], true); add(cor, tg, M.tap);
   const leaf = new THREE.Group(); leaf.position.set(-.74, 0, 0); cor.add(leaf); add(leaf, GEO.buildLeaf(hi), M.leaf); const handle = new THREE.Group(); handle.position.set(1.375, 1.06, -.048); for (const o of [add(handle, GEO.buildHandle(), M.latch)]) o.layers.set(0); leaf.add(handle);
@@ -108,7 +110,7 @@ async function start() {
     if (ok(x, z)) return [x, z]; if (Math.abs(x) < 1.1 && Math.abs(x) > .40 && z < .6 && z > -1.6) x -= Math.sign(x) * Math.min(.03, Math.abs(x) - .40); if (ok(x, z)) return [x, z]; if (ok(x, oz)) return [x, oz]; if (ok(ox, z)) return [ox, z]; return [ox, oz]; }
 
   function step(dt) {
-    time += dt; st.t += dt; st.idle += dt; G.uTime.value = time; const port = cam.userData.portrait, tt = time; let bob = 0, quake = 0;
+    time += dt; st.t += dt; st.idle += dt; G.uTime.value = time; if (deco) deco.step(time, me, say); const port = cam.userData.portrait, tt = time; let bob = 0, quake = 0;
     const fl = (a) => 1 + .075 * Math.sin(tt * 8.1 + a) * Math.sin(tt * 3.7 + a * 2.1) + .05 * Math.sin(tt * 13.7 + a * 3.3) + .045 * Math.sin(tt * 1.9 + a); G.uFA.value = fl(0); G.uFB.value = fl(2.4);
     if (st.mode === 'walk') { const sp = 2.15 * smooth(0, .7, st.t) * mix(1, .34, smooth(END - 1.1, END, me.x * st.dir)); me.x += st.dir * sp * dt; st.walk += sp * dt; bob = Math.sin(st.walk * 4.2) * .016; if (Math.floor(st.walk * 4.2 / 6.283) !== st.steps) { st.steps = Math.floor(st.walk * 4.2 / 6.283); sound.step(); } const ty = yawWalk(st.dir, me.x); me.yaw = ease(me.yaw, ty, 1 - Math.exp(-dt * 2.4)); me.z = ease(me.z, 1.95, 1 - Math.exp(-dt * 2));
       if (!st.hit && me.x * st.dir > -1.5) { st.hit = true; answer(++st.pass); if (st.pass >= 3) { st.mode = 'door'; st.t = 0; st.from = { ...me }; } } if (me.x * st.dir >= END - .05) { st.mode = 'wheel'; st.t = 0; st.from = { ...me }; } }

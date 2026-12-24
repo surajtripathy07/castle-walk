@@ -1,0 +1,33 @@
+// One small picture of greenery, drawn here: a fir spray across the top, a holly sprig and a mistletoe bunch below.
+import * as THREE from 'three';
+export const rng = (a) => () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const S = 512, HT = 768;
+export function greenery() {
+  const c = document.createElement('canvas'); c.width = S; c.height = HT; const x = c.getContext('2d', { willReadFrequently: true }), r = rng(7); x.lineCap = 'round';
+  const line = (a, b, d, e, w, col) => { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(a, b); x.lineTo(d, e); x.stroke(); };
+  const twig = (px, py, ang, len, w) => { const n = Math.ceil(len / 3), bend = (r() - .5) * .25; let a = ang, X = px, Y = py;
+    for (let i = 0; i < n; i++) { const t = i / n, nx = X + Math.cos(a) * 3, ny = Y + Math.sin(a) * 3; line(X, Y, nx, ny, w * (1 - t * .6), '#3a2a1a'); X = nx; Y = ny; a += bend / n;
+      for (const s of [-1, 1]) { const l = (15 + r() * 6) * (1 - t * t * .55), q = a + s * (.75 + r() * .35 - t * .35), g = 62 + r() * 62 + t * 34; line(X, Y, X + Math.cos(q) * l, Y + Math.sin(q) * l, 1.9, `rgb(${g * .36 | 0},${g | 0},${g * (.50 + r() * .16) | 0})`); } } };
+  // A whole bough, metres long: side twigs with air between them and needles a few dots long. Below it a short sprig for garlands, needles at true size there.
+  const needles = (X, Y, a, len, w, nl) => { const n = Math.ceil(len / 2.4), bend = (r() - .5) * .5; for (let i = 0; i < n; i++) { const t = i / n, nx = X + Math.cos(a) * 2.4, ny = Y + Math.sin(a) * 2.4; line(X, Y, nx, ny, w * (1 - t * .6), '#33261a'); X = nx; Y = ny; a += bend / n;
+      for (const s of [-1, 1]) { const l = (nl + r() * nl * .5) * (1 - t * t * .4), q = a + s * (.55 + r() * .5), g = 58 + r() * 62 + t * 42; line(X, Y, X + Math.cos(q) * l, Y + Math.sin(q) * l, 1.35, `rgb(${g * .42 | 0},${g | 0},${g * (.52 + r() * .16) | 0})`); } } };
+  x.save(); x.beginPath(); x.rect(0, 0, S, 256); x.clip();
+  for (let i = 0; i < 13; i++) for (const s of [-1, 1]) { const t = (i + r() * .8) / 13, px = 14 + t * 440, len = (128 * Math.sin(Math.PI * Math.min(1, .16 + t * .80)) + 12) * (.72 + r() * .4), a = s * (.98 - t * .42 + r() * .2); needles(px, 128, a, len, 2.4, 8); const m = Math.floor(len / 21); for (let k = 1; k < m; k++) { const d = len * k / m, e = (k % 2 ? 1 : -1); needles(px + Math.cos(a) * d, 128 + Math.sin(a) * d, a + e * (.7 + r() * .3), (len - d) * .42 + 11, 1.5, 7); } }
+  needles(0, 128, 0, 498, 5, 8); x.restore();
+  x.save(); x.beginPath(); x.rect(0, 512, S, 256); x.clip(); for (let i = 0; i < 9; i++) for (const s of [-1, 1]) { const t = (i + r() * .6) / 9; twig(20 + t * 400, 640, s * (.85 - t * .35 + r() * .2), 104 * Math.sin(Math.PI * Math.min(1, .25 + t * .7)) * (.7 + r() * .4) + 14, 3); } twig(2, 640, 0, 492, 6); x.restore();
+  const leaf = (px, py, ang, len, wide) => { x.save(); x.translate(px, py); x.rotate(ang); const P = 4, g = 60 + r() * 46, edge = []; for (let k = 0; k <= P * 2; k++) { const t = k / (P * 2), w = Math.sin(Math.PI * Math.min(1, t * .94 + .05)) * wide; edge.push([t * len, k % 2 ? w * 1.16 : w * .62]); }
+    for (const s of [1, -1]) { x.fillStyle = `rgb(${g * (s > 0 ? .28 : .42) | 0},${g * (s > 0 ? .86 : 1.25) | 0},${g * (s > 0 ? .40 : .56) | 0})`; x.beginPath(); x.moveTo(0, 0); edge.forEach(([a, b], k) => { if (k) x.quadraticCurveTo((a + edge[k - 1][0]) / 2, s * Math.min(b, edge[k - 1][1]) * .82, a, s * b); }); x.lineTo(len, 0); x.closePath(); x.fill(); }
+    line(0, 0, len * .95, 0, 1.6, '#8fae7a'); x.restore(); };
+  const ball = (px, py, q, a, b, d) => { const g = x.createRadialGradient(px - q * .3, py - q * .35, q * .08, px, py, q); g.addColorStop(0, a); g.addColorStop(.35, b); g.addColorStop(1, d); x.fillStyle = g; x.beginPath(); x.arc(px, py, q, 0, 7); x.fill(); };
+  x.save(); x.beginPath(); x.rect(2, 260, 252, 248); x.clip();
+  const hx = 128, hy = 384; for (let k = 0; k < 17; k++) { const a = k * 2.4 + r() * .4, d = 8 + (17 - k) * 1.3; leaf(hx + Math.cos(a) * d, hy + Math.sin(a) * d, a + (r() - .5) * .5, 74 + r() * 16, 25); }
+  for (const [a, b] of [[0, 0], [20, 7], [7, 21], [-13, 13], [-11, -13], [13, -15]]) ball(hx + a, hy + b, 12.5, '#ffd0bc', '#e02418', '#5d0607');
+  x.restore(); x.save(); x.beginPath(); x.rect(260, 260, 250, 248); x.clip();
+  const mx = 384, stem = (px, py, a, len, d) => { const X = px + Math.cos(a) * len, Y = py + Math.sin(a) * len; line(px, py, X, Y, 2.6 + d * .7, '#5d6b3a'); if (!d) { for (const s of [-1, 1]) { x.save(); x.translate(X, Y); x.rotate(a + s * .5); const g = 88 + r() * 44 | 0; x.fillStyle = `rgb(${g * .64 | 0},${g | 0},${g * .46 | 0})`; x.beginPath(); x.ellipse(21, 0, 23, 7.5, 0, 0, 7); x.fill(); line(3, 0, 38, 0, 1.2, '#a9b981'); x.restore(); } if (r() < .8) ball(X, Y, 7.5, '#ffffff', '#e9ecda', '#8f9684'); return; } for (const s of [-1, 1]) stem(X, Y, a + s * (.42 + r() * .25), len * .80, d - 1); };
+  for (const a of [Math.PI / 2, Math.PI / 2 - .55, Math.PI / 2 + .55, Math.PI / 2 - 1.0, Math.PI / 2 + 1.0]) stem(mx, 268, a, 46, 3); x.restore();
+  // Empty dots take the colour of the greenery round them, or every edge gets a dark fringe when the picture is made smaller.
+  const im = x.getImageData(0, 0, S, HT), d = new Uint8Array(im.data.buffer); const mean = [0, 1, 2, 3].map(k => { const [x0, y0, w, h] = [[0, 0, S, S / 2], [0, S / 2, S / 2, S / 2], [S / 2, S / 2, S / 2, S / 2], [0, 512, S, 256]][k], m = [0, 0, 0, 0]; for (let j = y0; j < y0 + h; j += 2) for (let i = x0; i < x0 + w; i += 2) { const o = (j * S + i) * 4; if (d[o + 3] > 200) { m[0] += d[o]; m[1] += d[o + 1]; m[2] += d[o + 2]; m[3]++; } } return m.slice(0, 3).map(v => v / Math.max(1, m[3])); });
+  for (let j = 0; j < HT; j++) for (let i = 0; i < S; i++) { const o = (j * S + i) * 4; if (d[o + 3] < 40) { const m = mean[j >= 512 ? 3 : j < S / 2 ? 0 : i < S / 2 ? 1 : 2]; d[o] = m[0]; d[o + 1] = m[1]; d[o + 2] = m[2]; } }
+  // Four bits a colour, half the memory; the ordered noise hides the steps.
+  const bits = new Uint16Array(S * HT), B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; for (let i = 0; i < bits.length; i++) { const e = (B[((i / S | 0) & 3) * 4 + (i & 3)] + .5) / 16; let v = 0; for (let k = 0; k < 4; k++) v = v << 4 | Math.min(15, d[i * 4 + k] / 17 + (k < 3 ? e : .5) | 0); bits[i] = v; }
+  const t = new THREE.DataTexture(bits, S, HT, THREE.RGBAFormat, THREE.UnsignedShort4444Type); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t; }

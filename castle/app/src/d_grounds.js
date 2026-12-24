@@ -1,7 +1,7 @@
 // The grounds: the outside design's castle and land, the real doorway and steps, and everything built on the lawns. One scene, drawn with the castle's renderer.
 // Metres are the castle's own: the origin is the middle of the front doors at floor level, x south, z west (out of the doors).
 import * as THREE from 'three';
-import { unpack, createFar } from './d_far.js'; import { hourNow } from './hour.js';
+import { unpack, createFar } from './d_far.js'; import { hourNow } from './hour.js'; import { XMAS } from './season.js'; import { ICE_DEEP } from './xm_ice.js'; import { snowApron } from './xm_snow.js';
 import { makeKit, propMaterial, STONE, WOOD, PLAIN, LIT, IRON, ROUGH, DRESSED } from './d_kit.js';
 import { PLAN, bare } from './d_where.js';
 import { inStands } from './d_lawns.js';
@@ -42,7 +42,7 @@ export async function makeGrounds({ renderer, bytes, blocks = [], turn = async (
     // gravel where the carriages stop
     // The land falls away to the north of the doors, so the gravel is laid level below the steps and eases down to the lawn at its edges.
     const gx = S.w1 + 6, gz = 11, gh = (x, z) => { const e = Math.min(x + gx, gx - x, S.z1 + gz - z), t = ss(0, 6, e), l = g0(x, z) + .05; return l + (Math.max(foot, l) - l) * t; };
-    { const nx = 22, nz = 8, col = [.16, .155, .145]; for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const xa = -gx + 2 * gx * i / nx, xb = -gx + 2 * gx * (i + 1) / nx, za = S.z1 + gz * j / nz, zb = S.z1 + gz * (j + 1) / nz; K.quad([xa, gh(xa, zb), zb], [xb, gh(xb, zb), zb], [xb, gh(xb, za), za], [xa, gh(xa, za), za], col, PLAIN, [0, 1, 0]); } K.box(-gx, gx, -6, foot, S.z1 - .05, S.z1, st, DRESSED, 'yYz'); }
+    if (XMAS) snowApron(far, gx, S.z1, gz, gh); else { const nx = 22, nz = 8, col = [.16, .155, .145]; for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const xa = -gx + 2 * gx * i / nx, xb = -gx + 2 * gx * (i + 1) / nx, za = S.z1 + gz * j / nz, zb = S.z1 + gz * (j + 1) / nz; K.quad([xa, gh(xa, zb), zb], [xb, gh(xb, zb), zb], [xb, gh(xb, za), za], [xa, gh(xa, za), za], col, PLAIN, [0, 1, 0]); } } K.box(-gx, gx, -6, foot, S.z1 - .05, S.z1, st, DRESSED, 'yYz');
     G.floors.push([-S.w1, S.w1, z0 - .6, S.z1, (x, z) => z < S.z0 ? 0 : -Math.min(S.n, Math.floor((z - S.z0) / S.going) + 1) * S.rise, 1], [-gx, gx, S.z1, S.z1 + gz, gh, 1]);
     G.stepsFoot = [0, -S.n * S.rise, S.z1 + 3];
     // torchlight from the hall falls on the landing and the top steps while the leaves stand open
@@ -77,11 +77,13 @@ export async function makeGrounds({ renderer, bytes, blocks = [], turn = async (
     if (z < DOOR.z + .05 && !(Math.abs(x) < DOOR.hw - R && G.open > .7 && z > DOOR.z - 1.5)) { if (Math.abs(x) < 3.4 && z > -1) return false; }
     if (castleAt(x, z) && !(Math.abs(x) < DOOR.hw + .9 && z > -1 && z < G.wallZ + 1)) return false; if (Math.abs(x) > DOOR.hw - R && Math.abs(x) < DOOR.hw + 1.2 && z < G.wallZ + .5 && z > -1) return false;
     const let_ = G.letThrough.length && through(x, z); if (shut(x, z)) return false; /* the castle's own stone, read from its model */
-    for (const w of G.walls) if (x > w[0] - R && x < w[1] + R && z > w[2] - R && z < w[3] + R) return false;
+    /* found already inside a wall, the visitor may take any step that leaves the visitor no deeper in the stone: measured over all the walls at once, since in a corner the way out of one can lead a little into the next */ const moved = x !== ox || z !== oz, inWall = (w, a, b) => Math.min(a - w[0], w[1] - a, b - w[2], w[3] - b) + R;
+    { const deep = (a, b) => G.walls.reduce((n, w) => Math.max(n, inWall(w, a, b)), 0), n = deep(x, z); if (n > 0 && !(moved && n <= deep(ox, oz) + 1e-9)) return false; }
     for (const l of G.lines) { const dx = l[2] - l[0], dz = l[3] - l[1], u = clamp(((x - l[0]) * dx + (z - l[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); if (Math.hypot(x - l[0] - dx * u, z - l[1] - dz * u) < l[4] + R) return false; }
     if (inStands(x, z) || PLAN.gateOut(x, z) || PLAN.treeAt(x, z, R)) return false;
-    for (const q of G.posts) if ((x - q[0]) ** 2 + (z - q[1]) ** 2 < (q[2] + R) ** 2) return false;
-    const h = g0(x, z), d = Math.hypot(x - ox, z - oz) || 1e-6, onFloor = G.groundAt(x, z, feet + .01) !== h; if (h < G.level - (WALLS_ON ? WADE : -.25) && G.groundAt(x, z, feet + .01) < G.level + .25) return false;
+    /* found already inside a post (set down there by a trip, a memory or a change of season): any step out is allowed. A spot asked about by itself, x z twice, is still refused */
+    const inPost = (a, b) => G.posts.some(q => (a - q[0]) ** 2 + (b - q[1]) ** 2 < (q[2] + R) ** 2); if (inPost(x, z) && !((x !== ox || z !== oz) && inPost(ox, oz))) return false;
+    const h = g0(x, z), d = Math.hypot(x - ox, z - oz) || 1e-6, onFloor = G.groundAt(x, z, feet + .01) !== h; if (h < G.level - (XMAS ? ICE_DEEP : WALLS_ON ? WADE : -.25) && G.groundAt(x, z, feet + .01) < G.level + .25) return false;
     if (WALLS_ON && !let_ && !onFloor && slopeAt(x, z) > STEEP && !(slopeAt(ox, oz) > STEEP && h >= g0(ox, oz) - .004)) return false; if (Math.abs(h - g0(ox, oz)) / d > 1.15 && d > .02 && G.groundAt(x, z, feet + .01) === h) return false;
     if (PLAN.out(x, z)) return false; return true; };
   const tryMove = (x, z, ox, oz) => { if (G.free(x, z, ox, oz)) return [x, z]; if (G.free(ox, z, ox, oz)) return [ox, z]; if (G.free(x, oz, ox, oz)) return [x, oz]; const dx = x - ox, dz = z - oz; for (const a of [.9, -.9, 1.4, -1.4]) { /* the wider turn slides the visitor round a post the visitor has walked square into */ const c = Math.cos(a) * .8, s = Math.sin(a) * .8, p = [ox + dx * c - dz * s, oz + dx * s + dz * c]; if (G.free(p[0], p[1], ox, oz)) return p; } return [ox, oz]; };

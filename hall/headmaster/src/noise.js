@@ -1,0 +1,7 @@
+// The noise every shader reads: two smooth layers and one of plain static.
+import * as THREE from 'three';
+import { rng } from './layout.js';
+export function noiseTexture() {
+  const N = 256, r = rng(9), data = new Uint8Array(N * N * 4), layer = (per, oct) => { const out = new Float32Array(N * N); let amp = 1; for (let o = 0; o < oct; o++, per *= 2, amp *= .5) { const g = Float32Array.from({ length: per * per }, r), s = per / N, f = (t) => t * t * t * (t * (t * 6 - 15) + 10); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const fx = x * s, fy = y * s, ix = fx | 0, iy = fy | 0, u = f(fx - ix), v = f(fy - iy), a = g[iy * per + ix], b = g[iy * per + (ix + 1) % per], c = g[((iy + 1) % per) * per + ix], d = g[((iy + 1) % per) * per + (ix + 1) % per]; out[y * N + x] += amp * (a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v); } } let lo = 1e9, hi = -1e9; for (const v of out) { lo = Math.min(lo, v); hi = Math.max(hi, v); } return out.map(v => (v - lo) / (hi - lo)); };
+  const a = layer(5, 6), b = layer(7, 6); for (let i = 0; i < N * N; i++) { data[i * 4] = a[i] * 255; data[i * 4 + 1] = b[i] * 255; data[i * 4 + 2] = r() * 255; data[i * 4 + 3] = 255; } const t = new THREE.DataTexture(data, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
+}

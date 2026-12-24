@@ -83,3 +83,4 @@ export const SPIRAL = { r: 1.35, newel: .2, rise: .185, per: deg(22), out: 1.55 
 export const STAIR = { change: 13, top: 37, land: .85, candles: [10.5, 17.5, 24.5, 31.5], candleY: 1.45, draw: [0, 40], wall: [0, 8.4] };
 // No bend in the bright end of the light here; the dormitories use one (dlayout.js).
 export const KNEE = 0;
+export const GIFTS = [[.45, -3.5, .62], [-2.1, -4.1, .55], [2.35, -3.7, .55]]; // heaps of presents at Christmas: x, z, how far to keep off

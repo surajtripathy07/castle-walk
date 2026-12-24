@@ -170,3 +170,6 @@ export function buildHat() { const g = lathe([[0, 0], [.09, 0], [.095, .02], [.0
 export function buildScarf() { return surface(40, 4, (u, v) => { const t = u * 2 - 1, x = (v - .5) * .2, y = .62 + .1 * Math.cos(t * 1.4) - Math.max(0, Math.abs(t) - .55) * 1.5, z = t * .2 + .02 * Math.sin(u * 30); return [x + .02 * Math.sin(u * 17), Math.max(.05, y), z * (Math.abs(t) > .55 ? .5 : 1)]; }, true); }
 export function buildFork() { return merge([box(-.006, .006, 0, .95, -.006, .006, .002), box(-.03, .03, .93, .95, -.004, .004, .001), ...[-.025, 0, .025].map(x => box(x - .003, x + .003, .95, 1.05, -.003, .003, .001)), lathe([[0, 0], [.015, 0], [.016, .14], [0, .15]], 8)]); }
 export function buildPortraitBack() { const h = L.HOLE, w = h.r + .16, g = [box(-.05, 0, h.cy - w, h.cy + w, -w, w, 0)]; for (const t of [-1, 1]) g.push(box(-.1, -.05, h.cy - w, h.cy + w, t * w - (t > 0 ? .08 : -.0), t * w + (t > 0 ? .0 : .08), .01), box(-.1, -.05, t > 0 ? h.cy + w - .08 : h.cy - w, t > 0 ? h.cy + w : h.cy - w + .08, -w, w, .01)); g.push(box(-.09, -.05, h.cy - .03, h.cy + .03, -w, w, .005), box(-.09, -.05, h.cy - w, h.cy + w, -.03, .03, .005)); return merge(g); }
+
+export { buildXBoys, buildXGirls, buildXOpen, buildXFlute, buildXBroom } from './xq_geo.js';
+export { buildXCommon } from './xq_cgeo.js';

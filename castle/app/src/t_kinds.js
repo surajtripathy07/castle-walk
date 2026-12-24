@@ -1,6 +1,6 @@
 // The kinds of tree, each by its habit: how the trunk stands, where the boughs leave it and which way they go, and where the foliage sits on them.
 // Sizes are fractions of the tree's height. The trunk's foot is 0.02 of the height in radius or less, which is what the walker is stopped by.
-import * as THREE from 'three'; import { V, CELLS } from './t_tree.js';
+import { XMAS } from './season.js'; import * as THREE from 'three'; import { V, CELLS } from './t_tree.js';
 const { add, unit, turn, perp, cross } = V, UP = [0, 1, 0], v3 = (a) => ({ value: new THREE.Vector3(...a) }), v4 = (a) => ({ value: new THREE.Vector4(...a) });
 const dir = (az, el) => [Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el)], outOf = (p, core) => unit([p[0] - core[0], p[1] - core[1], p[2] - core[2]]);
 const end = (l) => l.pts[l.pts.length - 1], side = (r) => r() < .5 ? -1 : 1;
@@ -37,7 +37,7 @@ function shell(S, D, tips) { const r = S.r, C = [0, D.cy, 0], ph = [r() * 6.28, 
 
 export const KINDS = {
   // Scots pine: a long bare stem, a few dead snags low down, and a crown of level plates near the top, each on its own crooked bough.
-  pine: { hold: [15, 19], mid: CELLS.pineFar, sp: { core: [0, .76, 0], reach: .3, cards: 2, tilt: .7, stand: 1, tile: 12, flare: .6, lobes: 4, sides: 9, grain: 13 },
+  pine: { farLight: [.57, 1.6, .8, 1], farBreak: .9, farBark: XMAS ? [.11, .066, .042] : null, hold: [15, 19], mid: CELLS.pineFar, sp: { core: [0, .76, 0], reach: .3, cards: 2, tilt: .7, stand: 1, tile: 12, flare: .6, lobes: 4, sides: 9, grain: 13 },
     u: { uBarkA: v3([.05, .04, .032]), uBarkB: v3([.078, .05, .034]), uBark: v4([5, .42, 1.3, .55]), uLeafA: v3([.022, .04, .03]), uLeafB: v3([.034, .05, .03]), uLeaf: v4([0, .44, 0, 0]), uVar: v4([.16, 2, 1, .035]) },
     scan: { uCell: v4(CELLS.pine), uLayer: { value: 0 }, uLeaf: v4([0, .44, 0, 1]), uBarkA: v3([.062, .05, .04]), uBarkB: v3([.105, .064, .04]) /* the upper bark's orange is kept muted: at full strength, under the moon with the needles dark against a dark sky, the lit boughs were all that showed of a pine and it read as a dead tree in orange */, uBark: v4([5, .62, 1.6, 9]), uLeafA: v3([.017, .036, .026]), uLeafB: v3([.028, .05, .03]) },
     grow(S, v) { const r = S.r, top = .9 + .05 * r(), crownAt = v ? .5 : .6, trunk = S.limb([0, -.03, 0], [(r() - .5) * .06, 1, (r() - .5) * .06], top, .02, .005, { n: 10, wander: .04, level: 0 });
@@ -50,13 +50,13 @@ export const KINDS = {
       S.bough++; S.grp++; S.spray(add(end(trunk), [0, .012, 0]), .06, [(r() - .5) * .4, 1, (r() - .5) * .4]); S.spray(add(end(trunk), [(r() - .5) * .08, -.03, (r() - .5) * .08]), .06, [(r() - .5), 1, (r() - .5)]);
       /* the head: an old pine's top is a rounded mass, not a spike with a tuft on it */ for (let i = 0; i < 5; i++) { if (i === 3) S.grp++; const a = i * 1.26 + r(), q = S.at(trunk, .9 + .08 * r()).p; S.spray(add(q, [Math.cos(a) * (.03 + .03 * r()), .01 + .02 * r(), Math.sin(a) * (.03 + .03 * r())]), .068 + .024 * r(), [Math.cos(a) * .6, 1, Math.sin(a) * .6]); } } },
   // Oak, open-grown: a short massive bole; a few heavy limbs that go out more than up, kink at every fork and fork again and again; leaf in hundreds of small clumps round the twig ends. A dome wider than it is tall, dark inside, with sky between the masses.
-  oak: { dome: 1, farScale: 1.3, thick: 1.65, mid: CELLS.oakFar, sp: { core: [0, .44, 0], reach: .62, squash: 1.1, exact: true, tile: 10, flare: 1.5, lobes: 7, sides: 11, cross: true, farCross: true, grain: 13, midLevel: 1, midGrow: .95 },
+  oak: { farLight: [.65, 1, 1, 0], dome: 1, farScale: 1.3, thick: 1.65, mid: CELLS.oakFar, sp: { core: [0, .44, 0], reach: .62, squash: 1.1, exact: true, tile: 10, flare: 1.5, lobes: 7, sides: 11, cross: true, farCross: true, grain: 13, midLevel: 1, midGrow: .95 },
     u: { uBarkA: v3([.052, .048, .04]), uBarkB: v3([.058, .054, .046]), uBark: v4([7, .5, 1.6, .3]), uLeafA: v3([.04, .058, .026]), uLeafB: v3([.066, .072, .03]), uLeaf: v4([0, .4, 0, 0]), uVar: v4([.0, 2, 1, .012]) },
     scan: { uCell: v4(CELLS.oak), uLayer: { value: 1 }, uLeaf: v4([0, .4, 0, 2]), uBarkA: v3([.075, .064, .046]), uBarkB: v3([.07, .062, .048]), uBark: v4([7, .62, 1.8, 9]), uLeafA: v3([.026, .037, .016]), uLeafB: v3([.041, .049, .02]) },
     grow(S, v) { forked(S, { bole: .16 + .02 * S.r() + .02 * v, r0: .042, r1: .036, limbs: 6 + Math.floor(1.99 * S.r()), el: [.32, .85], len: [.27, .36], leader: .28, shrink: .76, fork: [.45, .85], depth: 3, up: .1, droop: -.2, limbR: .0175,
       dome: { w: .64, cy: .44, top: .97, base: .24, floor: .2, spray: .044, n: 1250, gap: .34, lobe: .13, cross: .33, inner: .3 } }); } },
   // Beech: a tall smooth grey stem, limbs that rise steeply and arch over, fine twigs, leaf in level layers. Taller than wide.
-  beech: { dome: 1, farScale: 1.3, mid: CELLS.beechFar, sp: { core: [0, .56, 0], reach: .44, squash: .8, exact: true, tile: 10, flare: 1., lobes: 5, sides: 10, cross: true, farCross: true, grain: 6, midLevel: 1, midGrow: .95 },
+  beech: { farLight: [.6, 1.2, .7, 0], dome: 1, farScale: XMAS ? 1.6 : 1.3, mid: CELLS.beechFar, sp: { core: [0, .56, 0], reach: .44, squash: .8, exact: true, tile: 10, flare: 1., lobes: 5, sides: 10, cross: true, farCross: true, grain: 6, midLevel: 1, midGrow: .95 },
     u: { uBarkA: v3([.09, .09, .085]), uBarkB: v3([.1, .1, .095]), uBark: v4([4, .3, .5, 9]), uLeafA: v3([.04, .058, .026]), uLeafB: v3([.066, .072, .03]), uLeaf: v4([0, .4, 0, 0]), uVar: v4([.0, 2, 1, .012]) },
     scan: { uCell: v4(CELLS.beech), uLayer: { value: 2 }, uLeaf: v4([0, .4, 0, 2]), uBarkA: v3([.1, .096, .084]), uBarkB: v3([.11, .105, .092]), uBark: v4([4, .25, .45, 9]), uLeafA: v3([.03, .047, .015]), uLeafB: v3([.05, .066, .02]) },
     grow(S, v) { forked(S, { bole: .22 + .05 * S.r() + .04 * v, r0: .022, r1: .019, limbs: 6 + Math.floor(1.99 * S.r()), el: [.45, 1.05], len: [.26, .34], leader: .36, shrink: .76, fork: [.3, .6], depth: 3, up: .2, droop: -.3, limbR: .014,
@@ -68,7 +68,7 @@ export const KINDS = {
     grow(S, v) { forked(S, { bole: .13, r0: .032, r1: .028, limbs: 8, el: [.38, .95], len: [.25, .33], leader: .3, shrink: .77, fork: [.4, .75], depth: 3, up: .16, droop: -.12, limbR: .017,
       dome: { w: .56, cy: .42, top: .98, base: .1, floor: (az) => .09 + .07 * (1 - Math.cos(az + 3.3)) /* the low side is turned so that, as the one great beech stands, it is toward the water */ /* 1.9 m on one side, 4 m on the other, of a 19 m tree */, spray: .037, n: 1500, gap: .32, hang: 1.9 /* the skirt hangs well below the last twigs */, lobe: .11, cross: .3, inner: .25 } }); } },
   // Norway spruce: one straight stem to the tip, boughs in whorls that sag and lift at the ends, the branchlets hanging from them like combed hair; the lowest boughs dead and bare. Variant 2 has lost its top.
-  spruce: { mid: CELLS.hung, sp: { midLevel: 0, core: [0, .45, 0], reach: .3, squash: .5, tile: 12, flare: .5, lobes: 5, sides: 8, grain: 13 },
+  spruce: { farLight: [.52, 1.25, .63, 1], farBark: XMAS ? [.075, .058, .046] : null, mid: CELLS.hung, sp: { midLevel: 0, core: [0, .45, 0], reach: .3, squash: .5, tile: 12, flare: .5, lobes: 5, sides: 8, grain: 13 },
     u: {}, scan: { uCell: v4(CELLS.hung), uLayer: { value: 0 }, uLeaf: v4([0, .4, 0, 1]), uBarkA: v3([.06, .05, .042]), uBarkB: v3([.075, .058, .046]), uBark: v4([5, .7, 1.3, 9]), uLeafA: v3([.014, .034, .024]), uLeafB: v3([.024, .048, .028]), uVar: v4([.12, 2, 1, .02]) },
     grow(S, v) { const r = S.r, broken = v === 2, top = broken ? .74 : .97, trunk = S.limb([0, -.03, 0], [(r() - .5) * .03, 1, (r() - .5) * .03], top + .03, .0195, broken ? .009 : .002, { n: 8, wander: .015, level: 0 }), nW = broken ? 12 : 15, deadTo = (v ? .34 : .1) + .14 * r();
       for (let w = 0; w < nW; w++) { const u = .1 + (broken ? .82 : .86) * Math.pow((w + .5) / nW, .92), q = S.at(trunk, u), R = (.25 * Math.pow(1 - u * (broken ? .8 : 1), .72) + .035) * (.85 + .3 * r()), nb = u < .5 ? 5 : 4;
@@ -78,11 +78,11 @@ export const KINDS = {
           const m = S.at(l, .6).p; S.sheet(add(m, sd, R * .24), [a[0] * R * .42, .0, a[2] * R * .42], [-sd[0] * R * .48, -.012, -sd[2] * R * .48], { mid: w % 2 ? 1.25 : 0 }); } }
       if (!broken) { S.bough++; const e = end(trunk); for (const an of [0, 1.57]) S.sheet(add(e, [0, .012, 0]), [Math.cos(an) * .035, 0, Math.sin(an) * .035], [0, -.11, 0], { mid: an ? 0 : 1 }); } } },
   // Yew: low, broad and very dark; a short, thick, fluted red-brown stem and dense masses of leaf.
-  yew: { farScale: 1.3, mid: CELLS.lowFar, sp: { core: [0, .36, 0], reach: .44, squash: 1.2, clump: true, tile: 10, flare: 1.5, lobes: 7, sides: 10, cross: true, grain: 13, midLevel: 1, midGrow: .85 },
+  yew: { farLight: [.65, 1.05, .8, 0], farScale: XMAS ? 1.6 : 1.3, mid: CELLS.lowFar, sp: { core: [0, .36, 0], reach: .44, squash: 1.2, clump: true, tile: 10, flare: 1.5, lobes: 7, sides: 10, cross: true, grain: 13, midLevel: 1, midGrow: .85 },
     u: {}, scan: { uCell: v4(CELLS.lowFar), uLayer: { value: 0 }, uLeaf: v4([0, .4, 0, 1]), uBarkA: v3([.085, .05, .04]), uBarkB: v3([.1, .055, .042]), uBark: v4([7, .6, 1.5, 9]), uLeafA: v3([.01, .026, .016]), uLeafB: v3([.018, .038, .02]), uVar: v4([.05, 2, 1, .01]) },
     grow(S, v) { forked(S, { bole: .08 + .05 * S.r(), r0: .024, r1: .022, limbs: 6, el: [.15, .8], len: [.26, .33], leader: .24, shrink: .72, fork: [.4, .8], depth: 3, up: .1, droop: -.2, clump: [.07, .095], per: 10, spread: .07, limbR: .013 }); } },
   // Birch: a thin pale stem that leans, a small airy head of fine leaf. The young growth of the Forest's edge.
-  birch: { dome: 1, mid: CELLS.beechFar, sp: { core: [0, .66, 0], reach: .3, squash: .7, exact: true, tile: 10, flare: .5, lobes: 4, sides: 7, cross: true, grain: 8, midLevel: 1, midGrow: .85 },
+  birch: { farLight: [.85, 1.3, .75, 0], dome: 1, mid: CELLS.beechFar, sp: { core: [0, .66, 0], reach: .3, squash: .7, exact: true, tile: 10, flare: .5, lobes: 4, sides: 7, cross: true, grain: 8, midLevel: 1, midGrow: .85 },
     u: {}, scan: { uCell: v4(CELLS.beech), uLayer: { value: 2 }, uLeaf: v4([0, .4, 0, 2]), uBarkA: v3([.2, .2, .185]), uBarkB: v3([.3, .3, .28]), uBark: v4([4, .4, .8, 2.5]), uLeafA: v3([.03, .054, .022]), uLeafB: v3([.05, .074, .028]), uVar: v4([.1, 2, 1.4, .05]) },
     grow(S, v) { forked(S, { bole: .32 + .1 * S.r(), r0: .0095, r1: .007, limbs: 4, el: [.7, 1.2], len: [.18, .26], leader: .42, shrink: .72, fork: [.25, .5], depth: 2, up: .15, droop: -.5, limbR: .0042, dome: { w: .27, cy: .64, top: .98, base: .4, floor: .3, spray: .058, n: 380, gap: .22, lobe: .2, cross: .5, inner: .7 } }); } },
   // A dead tree, standing: the stem snapped off, a few stubs, no leaf.
@@ -105,10 +105,10 @@ export const KINDS = {
     grow(S, v) { const r = S.r, n = 8 + v * 3; for (let i = 0; i < n; i++) { const az = i * 2.4 + r(), inner = i % 3 === 0, L = (inner ? .75 : .95) * (.8 + .4 * r()), el = inner ? 1.15 + .2 * r() : .55 + .45 * r(), tip = [Math.cos(az) * Math.cos(el) * L, Math.sin(el) * L, Math.sin(az) * Math.cos(el) * L], hw = L * .17; S.bough++; S.sheet(tip, [-Math.sin(az) * hw, 0, Math.cos(az) * hw], [-tip[0] * .96, -tip[1], -tip[2] * .96], { mid: 1 }); } } },
 };
 // Grown in the Forest, an oak or a beech is another shape: a long clean bole drawn up to the light and a small crown high overhead. (It is also far less leaf between the visitor and the sky than a lawn tree's dome.)
-KINDS.woak = { ...KINDS.oak, farScale: 1, thick: 1.3, sp: { ...KINDS.oak.sp, core: [0, .74, 0], reach: .34, squash: .9, flare: 1.2 },
+KINDS.woak = { ...KINDS.oak, farLight: [.75, 1.3, .75, 0], farScale: 1, thick: 1.3, sp: { ...KINDS.oak.sp, core: [0, .74, 0], reach: .34, squash: .9, flare: 1.2 },
   grow(S, v) { forked(S, { bole: .46 + .06 * S.r(), r0: .03, r1: .024, limbs: 5, el: [.5, 1.1], len: [.17, .23], leader: .26, shrink: .76, fork: [.4, .8], depth: 3, up: .16, droop: -.15, limbR: .012,
     dome: { w: .3, cy: .74, top: .98, base: .56, floor: .5, spray: .04, n: 430, gap: .26, lobe: .16, cross: .33, inner: .3 } }); } };
-KINDS.wbeech = { ...KINDS.beech, farScale: 1, sp: { ...KINDS.beech.sp, core: [0, .76, 0], reach: .32, squash: .9 },
+KINDS.wbeech = { ...KINDS.beech, farLight: [.7, 1.35, .8, 0], farScale: 1, sp: { ...KINDS.beech.sp, core: [0, .76, 0], reach: .32, squash: .9 },
   grow(S, v) { forked(S, { bole: .5 + .06 * S.r(), r0: .019, r1: .016, limbs: 5, el: [.6, 1.15], len: [.16, .22], leader: .25, shrink: .76, fork: [.3, .6], depth: 3, up: .2, droop: -.2, limbR: .01,
     dome: { w: .27, cy: .76, top: .98, base: .58, floor: .52, spray: .04, n: 400, gap: .26, lobe: .16, cross: .33, inner: .3 } }); } };
 // Which model stands for which planted tree: [kind, variant, seed]. Two neighbours are never the same model at the same turn and size, and each sheds its own boughs.

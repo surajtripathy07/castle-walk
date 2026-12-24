@@ -1,6 +1,6 @@
 // The headmaster's office. One start(HX) serves the room's own page and the castle: no renderer, page, loader or loop is made here.
 import * as THREE from 'three';
-import * as L from './layout.js';
+import { makeGifts } from './xp_gifts.js'; import { WINTER, WIN_XMAS, dress } from './xo_winter.js'; import * as L from './layout.js';
 import * as S from './shaders.js';
 import * as Pst from './post.js';
 import { m4, atWall, doorLeaf, cabinetAt, cabinetDoor, perchAt, tableAt, INSTR, partAt, PUFFS, LAMPF, portraitList, deskThings } from './scene.js';
@@ -18,7 +18,7 @@ const UNNAMED = ['A head of the school from long ago, asleep in the frame.', 'On
 
 export async function start(HX) {
   const $ = HX.$, Q = HX.query, shot = Q.has('shot'), reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || Q.has('reduced'), hi = Q.has('lo') ? false : !HX.small, alone = !!HX.alone;
-  const MOOD = LOOKS[Q.get('v')] ? Q.get('v') : DEFAULT_LOOK, LOOK = { ...LOOKS[MOOD] };
+  const MOOD = LOOKS[Q.get('v')] ? Q.get('v') : DEFAULT_LOOK, LOOK = { ...LOOKS[MOOD], ...(HX.xmas ? WINTER[MOOD] : null) };
   const renderer = HX.renderer, canvas = HX.canvas, gl = renderer.getContext(), A = HX.assets, geo = (n, ...a) => HX.geo(n, ...a);
   const maxA = renderer.capabilities.getMaxAnisotropy(), tex = async (k, { mip = true, wrap = THREE.RepeatWrapping } = {}) => { const bmp = await HX.bitmap(A[k], { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), t = new THREE.Texture(bmp); t.flipY = false; t.wrapS = t.wrapT = wrap; t.generateMipmaps = mip; t.minFilter = mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.anisotropy = Math.min(hi ? 8 : 4, maxA); t.needsUpdate = true; await HX.upload(t, bmp); return t; };
   const tn = ['rock_d', 'rock_n', 'wood_d', 'wood_n', 'floor_d', 'floor_n', 'cloth_n'], X = {}; for (const k of tn) { X[k] = await tex(k); await HX.turn('textures'); }
@@ -29,11 +29,11 @@ export async function start(HX) {
   const v3 = (a, k = 1) => new THREE.Vector3(...a).multiplyScalar(k);
   const U = { uNoise: noise, uTime: 0, uVolF: await vol(0), uVolL: await vol(third), uVolS: await vol(2 * third), uVolC: await vol(3 * third), uFire: 1, uFlare: 0, uSway: new THREE.Vector2(), uLampK: 1, uSkyK: 1, uMoonK: 0, uRain: 0, uSnow: 0, uCandle: 1, uPens: .1, uPensCol: v3(PENS_COL, 5), uCandlePos: v3(L.CANDLE).add(new THREE.Vector3(0, .16, 0)), uFireCol: new THREE.Vector3(), uLampCol: new THREE.Vector3(), uSkyCol: new THREE.Vector3(), uMoonCol: new THREE.Vector3(), uMoonDir: v3(L.MOON), uRefl: null, uEnv: null, uFloorMap: floorMap, uFloorMax: new THREE.Vector4(...A.floorMax), uPaint: paint, uWake: wake, uCloth: X.cloth_n, uRes: new THREE.Vector2(), uFlip: 1, uCapture: 0, uPxH: 900, uInvVP: new THREE.Matrix4(), uProj: new THREE.Matrix4(), uCam: new THREE.Vector3(), uFog: .03, uDepth: null, uVRes: new THREE.Vector2(), uNF: new THREE.Vector2(.05, 60), uExp: 1, uBloomK: .15, uFade: 1, uVig: .85, uWarmGrade: .5, uDawn: 0, uDusk: 0, uWhirr: 0, uGlow: 0 }, G = {}; for (const k in U) G[k] = { value: U[k] };
   const mat = (vs, fs, o = {}, defines = {}, own = {}) => { const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vs, fragmentShader: fs, defines, side: THREE.DoubleSide, ...o }); m.uniforms = { ...G, ...own }; return m; };
-  const surf = (KIND, D, N, def = {}) => mat(S.surfVert, S.surfFrag, {}, { KIND, TINT: 'vec3(.62,.46,.34)', ...def }, { uDiff: { value: D }, uNor: { value: N } });
+  const surf = (KIND, D, N, def = {}) => mat(S.surfVert, S.surfFrag, {}, { KIND, TINT: 'vec3(.62,.46,.34)', ...(HX.xmas && { XSNOW: 1 }), ...def }, { uDiff: { value: D }, uNor: { value: N } });
   const rk = (K, def = {}) => surf(K, X.rock_d, X.rock_n, def), wd = (def = {}) => surf(2, X.wood_d, X.wood_n, def), simple = (c, r, def = {}) => rk(3, { SIMPLE: `vec3(${c})`, SROUGH: r, ...def });
   const glow = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation };
   const M = { wall: rk(0), stone: rk(1), block: rk(1, { JOINT: 1 }), basin: rk(1, { RUNES: 1 }), dome: rk(1, { DOME: 1 }), hearth: rk(1, { HEARTH: 1, JOINT: 1 }), soot: rk(1, { SOOT: 1 }), carved: wd({ CARVED: 1, USE_UV: 1 }), dark: wd({ TINT: 'vec3(.32,.19,.115)' }), oak: wd({ PLANKS: 1, TINT: 'vec3(.40,.29,.14)' }), panel: wd({ PANEL: 1, TINT: 'vec3(.36,.22,.13)' }), lacq: wd({ LACQ: 1 }), iron: rk(3), brass: rk(3, { BRASS: 1 }), gilt: rk(3, { GILT: 1 }), silver: rk(3, { SILVER: 1 }), ruby: rk(3, { RUBY: 1 }), blade: rk(3, { BLADE: 1, USE_UV: 1 }), floor: surf(4, X.floor_d, X.floor_n), velvet: rk(5, { TINT: 'vec3(.17,.028,.04)' }), book: rk(6), paper: rk(7, { USE_UV: 1 }), paint: rk(15, { USE_UV: 1, PAINT: 1 }), plume: rk(16, { USE_UV: 1, BREATHE: 1 }), stuff: rk(17, { USE_UV: 1 }), hat: rk(18, { USE_UV: 1 }), logs: rk(12), embers: rk(13), wax: rk(3, { WAX: 1, SIMPLE: 'vec3(.7,.6,.42)', SROUGH: '.45' }), lampGlass: rk(3, { LAMPGLASS: 1, SIMPLE: 'vec3(.02)', SROUGH: '.05' }) };
-  M.glass = mat(S.glassVert, S.glassFrag, {}, {}); M.sheen = mat(S.surfVert, S.sheenFrag, glow, {}); M.caseGlass = mat(S.surfVert, S.sheenFrag, glow, { CASE: 1 });
+  M.glass = HX.xmas ? mat(S.glassVert, S.glassFrag, {}, { XM: 1 }, { uXK: G.uDayK || { value: 0 }, uXH: G.uDayH || { value: new THREE.Vector3() } }) : mat(S.glassVert, S.glassFrag, {}, {}); M.sheen = mat(S.surfVert, S.sheenFrag, glow, {}); M.caseGlass = mat(S.surfVert, S.sheenFrag, glow, { CASE: 1 });
 
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(60, 1, .05, 60), room = new THREE.Group(), outside = new THREE.Group(); scene.add(room); room.add(outside);
   const add = (g, m, mtx = null, parent = room) => { const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.matrixAutoUpdate = false; if (mtx) o.matrix.copy(mtx); parent.add(o); return o; };
@@ -41,7 +41,7 @@ export async function start(HX) {
   const Tm = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);
 
   // The shell: wall, cornice, dome, windows, floor, hearth.
-  add(await geo('buildWall'), M.wall); add(await geo('buildCourses'), M.stone); { const op = await geo('buildOpenings'); add(op.stone, M.block); add(op.sill, M.stone); } add(await geo('buildGlass'), M.glass); add(await geo('buildPanel'), M.panel);
+  let jamb; add(await geo('buildWall'), M.wall); add(await geo('buildCourses'), M.stone); { const op = await geo('buildOpenings'), cold = HX.xmas ? rk(1, { JOINT: 1, XFROST: 1 }) : null; jamb = add(op.stone, cold || M.block); add(op.sill, cold || M.stone); } add(await geo('buildGlass'), M.glass); add(await geo('buildPanel'), M.panel);
   { const dm = await geo('buildDome'); add(dm.shell, M.dome); add(dm.ribs, M.stone); } const floor = add(await geo('buildFloor'), M.floor); await HX.turn('walls');
   { const he = await geo('buildHearth'); add(he.stone, M.hearth); add(he.soot, M.soot); add(he.iron, M.iron); add(he.logs, M.logs); add(he.bed, M.embers); }
   // The oak door with its griffin knocker is the room's own, swung by the castle (HX.ajar) or by the knock when alone. The stair head beyond is drawn alone only.
@@ -50,10 +50,10 @@ export async function start(HX) {
   // The desk, its chair, the visitors' chairs.
   const DT = deskThings(); { const dk = await geo('buildDesk'), dm = Tm(L.DESK.x, 0, L.DESK.z); add(dk.wood, M.dark, dm); add(dk.brass, M.brass, dm); const se = await geo('buildThrone'), sm = Tm(L.SEAT.x, 0, L.SEAT.z); add(se.wood, M.carved, sm); add(se.up, M.velvet, sm);
     const ch = await geo('buildChair'); for (const c of L.CHAIRS) { add(ch.wood, M.dark, m4(c[0], 0, c[1], c[2])); add(ch.up, M.velvet, m4(c[0], 0, c[1], c[2])); }
-    inst(await geo('buildSheet'), M.paper, DT.sheets); inst(await geo('buildBook'), M.book, DT.books); const ql = await geo('buildQuill'); add(ql.pot, M.iron, DT.quill); add(ql.quill, M.wax, DT.quill); const cd = await geo('buildCandle'); add(cd.wax, M.wax, DT.candle); add(cd.dish, M.brass, DT.candle.clone().multiply(Tm(0, -.01, 0))); } await HX.turn('desk');
+    inst(await geo('buildSheet'), M.paper, DT.sheets); inst(await geo('buildBook'), M.book, DT.books); const ql = await geo('buildQuill'); add(ql.pot, M.iron, DT.quill); add(ql.quill, M.wax, DT.quill); const cd = await geo('buildCandle'); add(cd.wax, M.wax, DT.candle); add(cd.dish, M.brass, DT.candle.clone().multiply(Tm(0, -.01, 0))); } if (HX.xmas) makeGifts({ add, rk, M, S }); await HX.turn('desk');
   // The spindle-legged tables and the silver instruments on them.
   const parts = []; { const tb = await geo('buildTable'); L.TABLES.forEach((t, i) => add(tb, M.dark, tableAt(i))); const ig = await geo('buildInstruments'); INSTR.forEach((s, k) => { for (const p of s.parts) parts.push({ o: add(ig[p[0]], p[6] === 'glass' ? M.sheen : M.silver, partAt(k, p, 0, 0)), k, p }); }); } await HX.turn('instruments');
-  // The perch, its tray of ashes, and the bird, awake and watching (B5 c22: he wakes when his golden head is stroked).
+  // The perch, its tray of ashes, and the bird, awake and watching (B5 c22: the visitor wakes when the visitor's golden head is stroked).
   { const pc = await geo('buildPerch'), pm = perchAt(); add(pc.gold, M.brass, pm); add(pc.ash, M.stone, pm); const fw = await geo('buildPhoenix'), fm = pm.clone().multiply(Tm(0, L.PERCH.h + .02, 0)).multiply(new THREE.Matrix4().makeRotationY(L.PERCH.turn)); add(fw.plumes, M.plume, fm); }
   // The black cabinet and the Pensieve.
   const cab = await geo('buildCabinet'), cm = cabinetAt(); add(cab.carcass, M.lacq, cm); add(cab.basin, M.basin, cm); add(cab.stuff, M.stuff, cm); const cdoor = [-1, 1].map(s => { const g = new THREE.Group(); g.matrixAutoUpdate = false; room.add(g); add(cab.door, M.lacq, null, g); add(cab.knob, M.silver, null, g); return g; });
@@ -68,6 +68,7 @@ export async function start(HX) {
   const sprites = (l, vs, fs, parent = room) => { const b = new THREE.PlaneGeometry(2, 2), g = new THREE.InstancedBufferGeometry(); g.index = b.index; g.setAttribute('position', b.attributes.position); g.setAttribute('aPos', new THREE.InstancedBufferAttribute(new Float32Array(l.flat()), 4)); g.instanceCount = l.length; const o = add(g, mat(vs, fs, glow), null, parent); o.renderOrder = 5; return o; };
   sprites([[-.55, .91, .1], [-.33, .13, .05], [-.12, .37, .0], [.05, .03, -.04], [.22, .41, .02], [.48, .93, .12], [-.2, .62, .14], [.12, .71, .1], [.34, .79, .18], [-.42, .56, .2], [-.08, .48, -.12], [.3, .6, -.1], [-.6, .7, .25], [.62, .85, .26], [.0, .2, .28]].map(([z, s, dx]) => [F0 + .48 + dx, .33, z * .9, s]), S.flameVert, S.flameFrag);
   sprites([[L.CANDLE[0], L.CANDLE[1] + .11, L.CANDLE[2], 1]], S.candleVert, S.candleFrag); const lampVS = S.candleVert.replaceAll('uCandle', 'uLampK'), lampFS = S.candleFrag.replaceAll('uCandle', 'uLampK'); sprites(LAMPF.map(p => [p[0], p[1] - .06, p[2], .8]), lampVS, lampFS); sprites([[L.TORCH[0], L.TORCH[1], L.TORCH[2], 1.5]], lampVS, lampFS, outside);
+  const winter = HX.xmas ? await dress({ add, inst, sprites, rk, M, HX, LOOK, MOOD, flameVert: lampVS, flameFrag: lampFS }) : null;
   const r = L.rng(5), rnd = (n, k) => new THREE.BufferAttribute(Float32Array.from({ length: n * k }, () => r()), k), pts = (n, vs, fs, order, pos = null) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', rnd(n, 3)); g.setAttribute('aR', rnd(n, 3)); if (pos) g.setAttribute('aPos', new THREE.BufferAttribute(pos, 4)); const p = new THREE.Points(g, mat(vs, fs, glow)); p.frustumCulled = false; p.renderOrder = order; room.add(p); return p; };
   pts(hi ? 200 : 120, S.sparkVert, S.sparkFrag, 6); pts(hi ? 900 : 450, S.dustVert, S.dustFrag, 6); { const n = 14, a = new Float32Array(PUFFS.length * n * 4); PUFFS.forEach((p, i) => { for (let j = 0; j < n; j++) a.set([p[0], p[1], p[2], 1], (i * n + j) * 4); }); pts(PUFFS.length * n, S.puffVert, S.puffFrag, 6, a); }
 
@@ -86,8 +87,10 @@ export async function start(HX) {
 
   const flip = new THREE.Matrix4().makeScale(1, -1, 1), rc = new THREE.PerspectiveCamera(); rc.matrixWorldAutoUpdate = false; rc.matrixAutoUpdate = false; const setCam = (c) => { G.uInvVP.value.multiplyMatrices(c.matrixWorld, c.projectionMatrixInverse); G.uCam.value.setFromMatrixPosition(c.matrixWorld); G.uProj.value.copy(c.projectionMatrix); };
   // The castle calls only view() and frame() while the visitor is still outside, so whatever can be seen through the doorway is placed here, not in step().
-  function frame() { leaf.matrix.copy(doorLeaf((alone ? md.door : HX.ajar()) * L.DOOR.open)); cdoor[0].matrix.copy(cabinetDoor(-1, mix(0, 1.9, md.pens))); cdoor[1].matrix.copy(cabinetDoor(1, mix(.16, 1.9, md.pens))); cam.updateMatrixWorld(); scene.updateMatrixWorld(); const ac = renderer.autoClear; renderer.autoClear = false;
-    rc.projectionMatrix.copy(cam.projectionMatrix); rc.projectionMatrixInverse.copy(cam.projectionMatrixInverse); rc.matrixWorld.multiplyMatrices(flip, cam.matrixWorld); rc.matrixWorldInverse.multiplyMatrices(cam.matrixWorldInverse, flip); setCam(rc); G.uRes.value.set(T.refl.width, T.refl.height); G.uPxH.value = T.refl.height * .5; G.uFlip.value = -1; G.uRefl.value = null; floor.visible = false; renderer.setRenderTarget(T.refl); renderer.clear(); renderer.render(scene, rc); floor.visible = true; G.uFlip.value = 1;
+  // Shut and seen from the stair, the door in its stone frame is all that is drawn, so it is the same leaf before and after the knock.
+  let lone = false; function frame() { const off = lone ? [...scene.children, ...room.children].filter(o => o !== room && o !== leaf && o !== jamb && o !== floor && o.visible) : []; for (const o of off) o.visible = false; whole(); for (const o of off) o.visible = true; }
+  function whole() { leaf.matrix.copy(doorLeaf((alone ? md.door : HX.ajar()) * L.DOOR.open)); cdoor[0].matrix.copy(cabinetDoor(-1, mix(0, 1.9, md.pens))); cdoor[1].matrix.copy(cabinetDoor(1, mix(.16, 1.9, md.pens))); cam.updateMatrixWorld(); scene.updateMatrixWorld(); const ac = renderer.autoClear; renderer.autoClear = false;
+    rc.projectionMatrix.copy(cam.projectionMatrix); rc.projectionMatrixInverse.copy(cam.projectionMatrixInverse); rc.matrixWorld.multiplyMatrices(flip, cam.matrixWorld); rc.matrixWorldInverse.multiplyMatrices(cam.matrixWorldInverse, flip); setCam(rc); G.uRes.value.set(T.refl.width, T.refl.height); G.uPxH.value = T.refl.height * .5; G.uFlip.value = -1; G.uRefl.value = null; floor.visible = false; if (!lone) winter?.inMirror(false); renderer.setRenderTarget(T.refl); renderer.clear(); renderer.render(scene, rc); floor.visible = true; if (!lone) winter?.inMirror(true); G.uFlip.value = 1;
     setCam(cam); G.uRefl.value = T.refl.texture; G.uRes.value.set(W, HH); G.uPxH.value = HH * .5; renderer.setRenderTarget(T.main); renderer.clear(); renderer.render(scene, cam); G.uDepth.value = T.main.depthTexture; G.uVRes.value.set(T.vol.width, T.vol.height); pass(PS.vol, T.vol); PS.blur.uniforms.uSrc.value = T.vol.texture; pass(PS.blur, T.volB);
     PS.comp.uniforms.uSrc.value = T.main.texture; PS.comp.uniforms.uVol.value = T.volB.texture; pass(PS.comp, T.comp);
     let src = T.comp; T.mips.forEach((m, i) => { PS.down.uniforms.uSrc.value = src.texture; PS.down.uniforms.uT.value.set(1 / src.width, 1 / src.height); PS.down.uniforms.uFirst.value = i ? 0 : 1; pass(PS.down, m); src = m; }); for (let i = T.mips.length - 2; i >= 0; i--) { const low = i === T.mips.length - 2 ? T.mips[i + 1] : T.ups[i + 1]; PS.up.uniforms.uSrc.value = T.mips[i].texture; PS.up.uniforms.uLow.value = low.texture; PS.up.uniforms.uT.value.set(1 / low.width, 1 / low.height); pass(PS.up, T.ups[i]); } PS.final.uniforms.uSrc.value = T.comp.texture; PS.final.uniforms.uBloom.value = T.ups[0].texture; pass(PS.final, HX.out); renderer.autoClear = ac; }
@@ -121,15 +124,15 @@ export async function start(HX) {
     else if (what === 'cabinet') { md.pensOpen = !md.pensOpen; sound.creak(); sound.pens(md.pensOpen); say(md.pensOpen ? 'The black cabinet swings open on a shallow stone basin, runes cut round its rim. What lies in it is bright, and is neither water nor mist.' : 'The cabinet closes, though not quite. A sliver of silver light still escapes.', 7); if (md.pensOpen) for (let i = 0; i < 6; i++) wakeTo[(Math.random() * PL.length) | 0] = .5 + Math.random() * .5; }
     else if (what === 'fawkes') { md.glow = 1; sound.phoenix(); say('The phoenix on his golden perch, crimson and as large as a swan, with beak, talons and long tail of gold. He watches with one bright black eye, and for a moment his feathers glow like embers.'); }
     else if (what === 'candle') { md.candleOn = !md.candleOn; say(md.candleOn ? 'The candle burns again: a pool of light on the papers.' : 'The candle goes out.'); }
-    else if (what === 'desk') say('An enormous desk on clawed feet. Parchment, a quill, a candle.');
-    else if (what === 'win') say(WIN_SAY[MOOD]);
+    else if (what === 'desk') say(HX.xmas ? 'An enormous desk on clawed feet. Every parcel here is flat, hard and square at the corners. Not one is soft enough to be socks.' : 'An enormous desk on clawed feet. Parchment, a quill, a candle.');
+    else if (what === 'win') say(HX.xmas ? WIN_XMAS : WIN_SAY[MOOD]);
     else if (what === 'silver') { md.whirrOn = !md.whirrOn; sound.glass(); say(md.whirrOn ? 'The silver instruments whirr, and one breathes out small puffs of smoke.' : 'The silver instruments fall silent and still.'); }
     else if (what === 'door') say('The oak door to the stair.');
     else if (what === 'portrait') { const p = PL[k]; wakeTo[k] = 1; md.wakeT = md.wakeT || {}; md.wakeT[k] = 3.2; say(NAMED[p.key] || UNNAMED[k % UNNAMED.length]); } }
   function tapAt(px, py) { const d = new THREE.Vector3(px / HX.size.w * 2 - 1, 1 - py / HX.size.h * 2, .5).unproject(cam).sub(cam.position).normalize(), o = cam.position; let best = null, bt = 16; for (const t of TAPS) { const v = new THREE.Vector3(t[0], t[1], t[2]).sub(o), a = v.dot(d); if (a < 0 || a > bt) continue; if (v.lengthSq() - a * a < t[3] * t[3]) { bt = a; best = t; } } if (best) return answer(best[4], best[5]); if (d.y < -.03) { const k = me.y / -d.y; md.to = { x: o.x + d.x * k, z: o.z + d.z * k }; } }
 
   function step(dt) {
-    time += dt; md.t += dt; md.idle += dt; G.uTime.value = time; const tt = time; let bob = 0; joy = HX.joy || md.joy || null;
+    time += dt; md.t += dt; md.idle += dt; winter?.step(); G.uTime.value = time; const tt = time; let bob = 0; joy = HX.joy || md.joy || null;
     // The fire breathes: slow swell, quick flutter.
     const fl = 1 + .09 * Math.sin(tt * 1.3) * Math.sin(tt * .71 + 1) + .06 * Math.sin(tt * 7.9) * Math.sin(tt * 3.1 + 2) + .04 * Math.sin(tt * 13.3 + 1.3); md.flare = Math.max(0, md.flare - dt * .35); G.uFlare.value = md.flare * md.flare; G.uFire.value = LOOK.fire * fl * (1 + .8 * G.uFlare.value); G.uSway.value.set(.12 * Math.sin(tt * 2.3) * Math.sin(tt * .9), .18 * Math.sin(tt * 1.7 + 1) * Math.sin(tt * 3.3));
     const ease = (k) => 1 - Math.exp(-dt * k); G.uLampK.value = LOOK.lamp * (1 + .03 * Math.sin(tt * 11)); G.uCandle.value = mix(G.uCandle.value, md.candleOn ? 1 + .05 * Math.sin(tt * 9.3) * Math.sin(tt * 4.1) : 0, ease(6));
@@ -159,6 +162,7 @@ export async function start(HX) {
     // On the stair the view is wide, so the whole door stands in it; it narrows as the visitor comes in.
     { const wide = md.mode === 'landing' ? 1 : md.mode === 'enter' ? 1 - smooth(3.4, 7.5, md.t) : md.mode === 'shot' ? (md.shotWide || 0) : 0, fv = cam.userData.fov0 + 16 * wide; if (Math.abs(cam.fov - fv) > .01) { cam.fov = fv; cam.updateProjectionMatrix(); } }
     cam.position.set(me.x, me.y + bob, me.z); cam.rotation.set(me.pitch + look.y, me.yaw + look.x, 0, 'YXZ');
+    winter?.overcast(G.uMoonK);
     $('swipe').classList.toggle('on', !shot && md.mode === 'landing' && md.idle > 2.5);
   }
 
@@ -169,7 +173,7 @@ export async function start(HX) {
   if (alone) { const sk = $('stick'), kn = $('knob'), sm = e => { const b = sk.getBoundingClientRect(); let x = (e.clientX - b.left - b.width / 2) / (b.width * .36), y = (e.clientY - b.top - b.height / 2) / (b.height * .36); const l = Math.max(1, Math.hypot(x, y)); md.joy = { x: x / l, y: y / l }; md.idle = 0; kn.style.transform = `translate(${md.joy.x * 30}px,${md.joy.y * 30}px)`; }; HX.on(sk, 'pointerdown', e => { try { sk.setPointerCapture(e.pointerId); } catch {} sm(e); }); HX.on(sk, 'pointermove', e => md.joy && sm(e)); for (const t of ['pointerup', 'pointercancel']) HX.on(sk, t, () => { md.joy = null; kn.style.transform = ''; });
     HX.on($('sound'), 'click', () => { const on = HX.sound(); $('sound').setAttribute('aria-pressed', on); $('sound').textContent = on ? 'Sound on' : 'Sound off'; }); if (shot) HX.body.classList.add('shot'); }
 
-  const api = { cam, me, aim, near: .05, far: 60, eye: EYE, resize, step, frame, depth: () => T.main.depthTexture, free: (x, z) => ok(x, z), opened: () => !alone || md.mode === 'free', saved: () => ({ pens: md.pensOpen }),
+  const api = { cam, me, aim, near: .05, far: 60, eye: EYE, resize, step, frame, depth: () => T.main.depthTexture, free: (x, z) => ok(x, z), opened: () => !alone || md.mode === 'free', saved: () => ({ pens: md.pensOpen }), doorOnly: (on) => { lone = on; },
     // enter(null): the room's own beginning, on the stair before the closed door. enter({x, y, z, yaw, pitch, vx, vz}): the visitor walks in through the castle's door.
     enter(p) { if (!p || p.from) { if (!alone) { Object.assign(me, { x: INSIDE.x, z: INSIDE.z, y: EYE, yaw: 0, pitch: 0 }); free(); } return; } Object.assign(me, { y: EYE }, p); md.door = 1; free(); },
     leave() { md.to = null; ptr = null; md.joy = null; md.stride = 0; me.vx = me.vz = 0; }, view(p) { Object.assign(me, p); aim.yaw = me.yaw; aim.pitch = me.pitch; cam.position.set(me.x, me.y, me.z); cam.rotation.set(me.pitch, me.yaw, 0, 'YXZ'); },

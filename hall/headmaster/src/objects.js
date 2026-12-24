@@ -16,7 +16,7 @@ class Mesh { constructor() { this.p = []; this.n = []; this.t = []; this.i = [];
   geo(uv = true) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); if (uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(this.t, 2)); g.setIndex(this.i); return g; } }
 
 // ---------------------------------------------------------------- Fawkes
-// Swan-sized, perched, breast toward +z, feet on a bar along x at the origin. B2 c17: crimson, with a long gold tail like a peacock's, gold talons,
+// Swan-sized, perched, breast toward +z, feet on a bar along x at the origin. B2 c17: crimson, a gold tail of peacock length, golden talons,
 // a long sharp golden beak, a beady black eye. B5 c22: a plumed golden head. Every feather is its own curved card laid over the body, tail first.
 // uv.x carries u + 2 * (part + 16 * shade): 0 body, 1 wing coverts, 2 flight feathers, 3 tail, 4 neck hackles, 5 head, 6 crest; 7 skin under the feathers, 8 beak, 9 talons, 10 eye, 11 ring round the eye.
 export function buildPhoenix() { const M = new Mesh(), R = L.rng(77), code = (part, u = .5) => u + 2 * (part + 16 * Math.floor(R() * 16));
@@ -51,7 +51,7 @@ export function buildPhoenix() { const M = new Mesh(), R = L.rng(77), code = (pa
     for (let i = 0; i < 9; i++) { const q = mix(-.07, .088, i / 8); lay(2, .215 + .02 * Math.sin(i / 8 * PI), q, .30 - .012 * i, .050, { nv: 6, follow: 1, up: .014 + i * .0026, conv: .55 }); }
     for (let i = 0; i < 10; i++) { const q = mix(-.092, .092, i / 9); lay(1, .165 + .03 * Math.cos((i / 9 - .5) * PI), q, .155, .044, { nv: 5, follow: 1, up: .022 + (i % 2) * .003, conv: .3 }); }
     for (let r = 4; r >= 0; r--) { const p = .015 + r * .034, h = half(p + .025), n = Math.max(4, Math.round(2 * h / .021)); for (let i = 0; i < n; i++) { const q = mix(-h, h, (i + .5 * (r % 2) + .25) / n); lay(1, p + (R() - .5) * .008 + .02 * Math.cos(q / .1 * 1.4), q, .060 + r * .006, .038, { nv: 3, lift: .08 + .02 * r + R() * .06, up: .012 + r * .003, side: (R() - .5) * .1 }); } } }
-  // the tail, long as a peacock's: a fan of golden plumes falling behind the bar, the longest in the middle
+  // the tail: as long as a peacock's; a fan of golden plumes falling behind the bar, the longest in the middle
   for (let l = 0; l < 3; l++) { const N = [9, 8, 7][l]; for (let i = 0; i < N; i++) { const k = (i - (N - 1) / 2) / ((N - 1) / 2), len = [1.22, .92, .52][l] * (1 - .20 * k * k) * (.94 + .1 * R()), sw = (R() - .5) * .05, y0 = .115 + l * .012, z0 = -.235 - l * .004, fan = [.13, .11, .075][l];
     const path = (v) => { const a = v * len, dz = .28 * (1 - Math.exp(-a * 2.6)) + .05 * a, dy = a - .30 * (1 - Math.exp(-a * 3.2)) * .55; return V(k * (.022 + fan * Math.pow(v, .8)) + sw * v * v, y0 - dy, z0 - dz + .035 * k * k * -v - l * .006 + .10 * ss(.72, 1, v) * -v * .6); }; card(3, path(0), V(0, -1, -.25), V(k * .5, .25, -1), len, [.062, .06, .058][l], { nv: [16, 12, 8][l], camber: .3, w: (v) => .34 + .66 * ss(0, .78, v), path }); } }
   // ---- the head, its own small frame: +z along the beak, turned a little to the room
@@ -64,7 +64,7 @@ export function buildPhoenix() { const M = new Mesh(), R = L.rng(77), code = (pa
   // a long sharp beak, the upper half hooked over the lower; a nostril; the line of the mouth
   const beak = (up) => M.grid(12, 14, (u, v) => { const a = u * PI, w = .0235 * Math.pow(1 - v, .72) + .0004, z = .046 + (up ? .094 : .076) * v, drop = up ? -.026 * Math.pow(v, 3.2) : -.010 * v * v, h = up ? .030 * Math.pow(1 - v, .78) + .0006 : .0150 * Math.pow(1 - v, .7) + .0004; const x = Math.cos(a) * w, y = (up ? 1 : -1) * Math.sin(a) * h + drop - .006 + (up ? .0012 : -.0012); const p = hv(x, y, z); const nost = up && Math.hypot((v - .17) * 3.2, (u > .5 ? 1 - u : u) - .24) < .085 ? .05 : 1; return [p.x, p.y, p.z, 16.5, Math.min(nost, u < .04 || u > .96 ? .25 : mix(.8, 1, Math.sin(a)))]; }); beak(1); beak(0);
   for (const s of [-1, 1]) { const c = [s * .0405, .012, .029]; const eye = new THREE.SphereGeometry(.0122, 12, 9); M.add(eye, () => [20.5, 1], new THREE.Matrix4().makeTranslation(...c).premultiply(H)); const ring = new THREE.TorusGeometry(.0128, .0019, 5, 16); M.add(ring, () => [22.5, 1], new THREE.Matrix4().makeRotationY(s * (PI / 2 - .30)).setPosition(c[0] + s * .0045, c[1], c[2] + .001).premultiply(H));
-    // the brow that gives him his look: three short feathers drawn back over the eye
+    // the brow that gives the visitor the visitor's look: three short feathers drawn back over the eye
     for (let i = 0; i < 3; i++) card(5, hv(s * (.0335 + .0045 * i), .0275 + i * .001, .052 - i * .014), hd(s * .22, .16, -1), hd(s * .75, .7, 0), .040, .018, { lift: .04, nv: 2 }); }
   return { plumes: M.geo() }; }
 
@@ -112,7 +112,7 @@ export function buildThrone() { const M = new Mesh(), up = new Mesh(), P2 = (x, 
     turn([[0, 0], [.036, 0], [.046, .02], [.046, .05], [.026, .075], [.020, .12], [.034, .20], [.038, .27], [.024, .32], [.034, .34], [.040, .36], [.040, .42], [0, .42]], 12, T(s * .345, 0, .27)); }
   // the seat's frame, its front carved with arches
   bar(-.40, .40, .415, .50, -.36, .335, .012); for (let i = 0; i < 7; i++) { const g = new THREE.TorusGeometry(.036, .0075, 5, 10, PI); put(g, T((i - 3) * .096, .425, .337), 1, .6); put(new THREE.SphereGeometry(.011, 7, 5), T((i - 3) * .096, .437, .335), 1, .5); } bar(-.33, .33, .13, .17, .25, .29); for (const s of [-1, 1]) bar(s * .36 - .018, s * .36 + .018, .13, .17, ZB + .05, .26);
-  // cushions of velvet: the seat, and a small one for his back, low between the arms
+  // cushions of velvet: the seat, and a small one for the visitor's back, low between the arms
   const pad = (c, h, e, sag) => { const sp = (v, k) => Math.sign(v) * Math.pow(Math.abs(v), k); up.grid(18, 10, (u, v) => { const th = -PI + 2 * PI * u, ph = -PI / 2 + PI * v; let x = h[0] * sp(Math.cos(ph), e) * sp(Math.sin(th), e), y = h[1] * sp(Math.sin(ph), e), z = h[2] * sp(Math.cos(ph), e) * sp(Math.cos(th), e); if (sag && y > 0) y -= sag * (1 - (x / h[0]) ** 2) * (1 - (z / h[2]) ** 2) * h[1]; return [c[0] + x, c[1] + y, c[2] + z]; }, true); }; pad([0, .535, -.01], [.335, .05, .31], .45, .3);
   return { wood: mergeVertices(M.geo(), 1e-4), up: up.geo(false) }; }
 
@@ -141,7 +141,7 @@ export function buildHat() { const M = new Mesh(), y0 = L.SHELF.y, cx = -L.SHELF
   return M.geo(); }
 
 // ---------------------------------------------------------------- the sword
-// In the case's frame: it lies along z, hilt toward -z, its face to the room (-x). B2 c17, c18: silver, with great rubies in the hilt, a founder's name cut below it.
+// In the case's frame: it lies along z, hilt toward -z, its face to the room (-x). B2 c17, c18: silver, rubies the size of eggs in the hilt, the owner's name cut below it.
 export function buildSword() { const bl = new Mesh(), hi = new Mesh(), ru = new Mesh(), { y, d } = L.CASE, sx = -d * .5, sy = y + .215, z0 = -.285, len = .915, T = (x, yy, z) => new THREE.Matrix4().makeTranslation(x, yy, z);
   // the blade: ground edges, flats and a fuller, each a flat strip with its own normals
   const hw = (v) => v < .80 ? .036 * (1 - .22 * v) : .036 * (1 - .176) * Math.pow(1 - (v - .80) / .20, .72) + .0002, prof = [[-1, 0], [-.60, .0052], [-.36, .0058], [-.24, .0026], [.24, .0026], [.36, .0058], [.60, .0052], [1, 0]], nv = 22;

@@ -11,6 +11,7 @@ import { placements, doorFrame, DOOR_OPEN } from './dscene.js';
 import { makeSound } from './sound.js';
 import { makeSpiral } from './spiral.js';
 import { makeGround } from './dground.js';
+import { dress, SNOWY } from './xq_dorm.js';
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // The same two nights as the common room, where the light group that is the fire there is the landing's candle here: rain has the lamp and candles lit, night leaves it to the moon and two low candles.
@@ -24,6 +25,7 @@ const EYE = 1.62, DOOR = L.DOORS.stair;
 export async function start(HX) {
   const $ = HX.$, Q = HX.query, shot = Q.has('shot'), reduced = reducedMotion() || Q.has('reduced'), hi = Q.has('lo') ? false : !HX.small, alone = !!HX.alone;
   const MOOD = LOOKS[Q.get('v')] ? Q.get('v') : 'rain', LOOK = { ...LOOKS[MOOD] }, renderer = HX.renderer, canvas = HX.canvas, gl = renderer.getContext(), A = HX.assets, geo = (n, ...a) => HX.geo(n, ...a);
+  if (HX.xmas) Object.assign(LOOK, SNOWY);
   const maxA = renderer.capabilities.getMaxAnisotropy(), tex = async (k, { mip = true, wrap = THREE.RepeatWrapping, half = false } = {}) => { const bmp = await HX.bitmap(A[k], { premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...(half ? { resizeWidth: 512, resizeHeight: 512, resizeQuality: 'high' } : {}) }), t = new THREE.Texture(bmp); t.flipY = false; t.wrapS = t.wrapT = wrap; t.generateMipmaps = mip; t.minFilter = mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.anisotropy = Math.min(hi ? 8 : 4, maxA); t.needsUpdate = true; await HX.upload(t, bmp); return t; };
   // On a phone the maps that are never seen close are kept at half size. Not the stone: the stair must look the same from both rooms.
   const tn = ['rock_d', 'rock_n', 'wood_d', 'wood_n', 'floor_d', 'floor_n', 'cloth_n', 'wool_n'], SMALL = hi ? [] : ['wood_n', 'floor_d', 'floor_n', 'cloth_n'], X = {}; for (const k of tn) { X[k] = await tex(k, { half: SMALL.includes(k) }); await HX.turn('textures'); }
@@ -33,7 +35,7 @@ export async function start(HX) {
   const posterT = cv(drawPoster()), noise = await HX.noise(); await HX.turn('pictures');
 
   const v3 = (a, k = 1) => new THREE.Vector3(...a).multiplyScalar(k);
-  const U = { uNoise: noise, uTime: 0, uVolF: await vol(0), uVolL: await vol(third), uVolS: await vol(2 * third), uVolC: await vol(3 * third), uFire: 1, uFlare: 0, uSway: new THREE.Vector2(), uLampK: 1, uSkyK: 1, uMoonK: 0, uRain: 0, uSnow: 0, uCandle: 1, uFireCol: new THREE.Vector3(), uLampCol: new THREE.Vector3(), uSkyCol: new THREE.Vector3(), uMoonCol: new THREE.Vector3(), uMoonDir: v3(L.MOON), uRefl: null, uEnv: null, uFloorMap: floorMap, uFloorMax: new THREE.Vector4(...A.floorMax), uTex: posterT, uWool: X.wool_n, uCloth: X.cloth_n, uRes: new THREE.Vector2(), uFlip: 1, uCapture: 0, uPxH: 900, uInvVP: new THREE.Matrix4(), uProj: new THREE.Matrix4(), uCam: new THREE.Vector3(), uFog: .03, uDepth: null, uVRes: new THREE.Vector2(), uNF: new THREE.Vector2(.05, 40), uExp: 1, uBloomK: .15, uFade: 1, uVig: .85, uWarmGrade: .5, uSlide: 0, uOpenWin: 0, uLight: 0 }, G = {}; for (const k in U) G[k] = { value: U[k] };
+  const U = { uNoise: noise, uTime: 0, uVolF: await vol(0), uVolL: await vol(third), uVolS: await vol(2 * third), uVolC: await vol(3 * third), uFire: 1, uFlare: 0, uSway: new THREE.Vector2(), uLampK: 1, uSkyK: 1, uMoonK: 0, uRain: 0, uSnow: 0, uXm: HX.xmas ? 1 : 0, uCandle: 1, uFireCol: new THREE.Vector3(), uLampCol: new THREE.Vector3(), uSkyCol: new THREE.Vector3(), uMoonCol: new THREE.Vector3(), uMoonDir: v3(L.MOON), uRefl: null, uEnv: null, uFloorMap: floorMap, uFloorMax: new THREE.Vector4(...A.floorMax), uTex: posterT, uWool: X.wool_n, uCloth: X.cloth_n, uRes: new THREE.Vector2(), uFlip: 1, uCapture: 0, uPxH: 900, uInvVP: new THREE.Matrix4(), uProj: new THREE.Matrix4(), uCam: new THREE.Vector3(), uFog: .03, uDepth: null, uVRes: new THREE.Vector2(), uNF: new THREE.Vector2(.05, 40), uExp: 1, uBloomK: .15, uFade: 1, uVig: .85, uWarmGrade: .5, uSlide: 0, uOpenWin: 0, uLight: 0 }, G = {}; for (const k in U) G[k] = { value: U[k] };
   const mat = (vs, fs, o = {}, defines = {}, own = {}) => { const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vs, fragmentShader: fs, defines, side: THREE.DoubleSide, ...o }); m.uniforms = { ...G, ...own }; return m; };
   const surf = (KIND, D, N, def = {}) => mat(S.surfVert, S.surfFrag, {}, { KIND, TINT: 'vec3(.62,.46,.34)', ...def }, { uDiff: { value: D }, uNor: { value: N } });
   const simple = (c, r) => surf(3, X.rock_d, X.rock_n, { SIMPLE: `vec3(${c})`, SROUGH: r });
@@ -59,10 +61,11 @@ export async function start(HX) {
   for (const p of P.pieces) { const g = await geo('buildPiece', { kind: p.kind, w: p.w, d: p.d, h: p.h }); add(g.wood, M.wood, p.m); if (g.cloth) { add(g.cloth, M.cushion, p.m); add(g.loose, M.loose, p.m); } }
   inst(await geo('buildBook'), M.book, P.books); for (const m of P.jugs) add(await geo('buildJug'), M.silver, m);
   if (P.cactus) { const c = await geo('buildCactus'); add(c.pot, M.clay, P.cactus); add(c.plant, M.plant, P.cactus); }
-  if (P.basket) { const c = await geo('buildCatBasket'); add(c.basket, M.wicker, P.basket); add(c.cat, M.ginger, P.basket); }
+  if (P.basket && !HX.xmas) { const c = await geo('buildCatBasket'); add(c.basket, M.wicker, P.basket); add(c.cat, M.ginger, P.basket); }
   for (const [k, q] of P.posters.entries()) add(await geo('buildPoster', k), M.paper, q);
   // Dean's lamp, and the candles with the one on the landing (which burns all night).
   const lamp = await geo('buildLamp'), lm = new THREE.Matrix4().makeTranslation(L.LAMP[0], L.BED.cabTop, L.LAMP[1]); add(lamp.brass, M.brass, lm); add(lamp.glass, M.lampGlass, lm);
+  const XQ = HX.xmas ? await dress({ LOOK, WHO, HX, geo, add, surf, X, P, L, reduced }) : null;
   const cd = await geo('buildCandle'); inst(cd.wax, M.wax, P.candles.map(c => new THREE.Matrix4().makeTranslation(c[0], c[1], c[2]))); inst(cd.dish, M.brass, P.candles.map(c => new THREE.Matrix4().makeTranslation(c[0], c[1] - .01, c[2])));
 
   const glow = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation };
@@ -112,13 +115,14 @@ export async function start(HX) {
   const SAY = {
     'bed:harry': "Harry's bed, the red hangings tied back. There is a window close by.", 'bed:ron': "Ron's bed. One side of the red hangings has been slashed down.", 'bed:neville': "Neville's bed, the hangings pulled shut.", 'bed:seamus': "Seamus's bed, next to the window.", 'bed:dean': "Dean's bed. He lights the lamp when someone shouts in the night.",
     'bed:hermione': "Hermione's bed, with books on every side of it.", 'bed:lavender': "Lavender's bed.", 'bed:parvati': "Parvati's bed.",
-    trunk: 'A school trunk at the foot of the bed.', win: MOOD === 'rain' ? 'Rain on a narrow window, and the dark grounds a long way down.' : 'Moonlight over the grounds, the forest a dark line beyond the lawns.', door: 'The door to the spiral stair, down to the common room.', cactus: "Neville's plant, small and grey and covered in boils.", riders: "Seamus's poster: two riders on brooms, small above green hills.", jug: 'A silver jug, set under the window.', poster: "Dean's poster of his football team. Nobody in it moves.", cat: 'A large ginger cat, asleep in its basket.', seat: 'A window seat, the cushions gone flat with years of sitting.', shelf: 'A bookcase, too small for what it holds.' };
-  function answer(what) { if (what === 'lamp') { md.lampOn = !md.lampOn; sound.creak(); say(md.lampOn ? 'The lamp flickers on.' : 'The lamp goes out.'); return; } if (SAY[what]) say(SAY[what]); if (what === 'trunk') sound.creak(); }
+    trunk: 'A school trunk at the foot of the bed.', win: HX.xmas ? 'Snow on the sill and snow in the air. The grounds are white all the way to the trees.' : MOOD === 'rain' ? 'Rain on a narrow window, and the dark grounds a long way down.' : 'Moonlight over the grounds, the forest a dark line beyond the lawns.', door: 'The door to the spiral stair, down to the common room.', cactus: "Neville's plant, small and grey and covered in boils.", riders: "Seamus's poster: two riders on brooms, small above green hills.", jug: 'A silver jug, set under the window.', poster: "Dean's poster of his football team. Nobody in it moves.", cat: 'A large ginger cat, asleep in its basket.', seat: 'A window seat, the cushions gone flat with years of sitting.', shelf: 'A bookcase, too small for what it holds.' };
+  XQ?.taps(TAPS, say);
+  function answer(what) { if (XQ?.answer(what)) return; if (what === 'lamp') { md.lampOn = !md.lampOn; sound.creak(); say(md.lampOn ? 'The lamp flickers on.' : 'The lamp goes out.'); return; } if (SAY[what]) say(SAY[what]); if (what === 'trunk') sound.creak(); }
 
-  function tapAt(px, py) { const d = new THREE.Vector3(px / HX.size.w * 2 - 1, 1 - py / HX.size.h * 2, .5).unproject(cam).sub(cam.position).normalize(), o = cam.position; let best = null, bt = 12; for (const t of TAPS) { const v = new THREE.Vector3(t[0], t[1], t[2]).sub(o), a = v.dot(d); if (a < 0 || a > bt) continue; if (v.lengthSq() - a * a < t[3] * t[3]) { bt = a; best = t; } } if (best) return answer(best[4]); if (d.y < -.03) { const k = (me.y + 0) / -d.y, x = o.x + d.x * k, z = o.z + d.z * k; md.to = { x, z }; } }
+  function tapAt(px, py, ask) { const d = new THREE.Vector3(px / HX.size.w * 2 - 1, 1 - py / HX.size.h * 2, .5).unproject(cam).sub(cam.position).normalize(), o = cam.position; let best = null, bt = 12; for (const t of TAPS) { const v = new THREE.Vector3(t[0], t[1], t[2]).sub(o), a = v.dot(d); if (a < 0 || a > bt) continue; if (v.lengthSq() - a * a < t[3] * t[3]) { bt = a; best = t; } } if (ask) return best && bt; if (best) return answer(best[4]); if (d.y < -.03) { const k = (me.y + 0) / -d.y, x = o.x + d.x * k, z = o.z + d.z * k; md.to = { x, z }; } }
 
   function step(dt) {
-    joy = HX.joy || md.joy || null; time += dt; md.t += dt; md.idle += dt; G.uTime.value = time; const tt = time; let bob = 0;
+    XQ?.step(dt); joy = HX.joy || md.joy || null; time += dt; md.t += dt; md.idle += dt; G.uTime.value = time; const tt = time; let bob = 0;
     G.uFire.value = LOOK.fire * (1 + .04 * Math.sin(tt * 7.9) * Math.sin(tt * 3.1)); G.uFlare.value = 0; G.uSway.value.set(.1 * Math.sin(tt * 2.3) * Math.sin(tt * .9), .14 * Math.sin(tt * 1.7 + 1) * Math.sin(tt * 3.3)); G.uLampK.value = mix(G.uLampK.value, md.lampOn ? Math.max(LOOK.lamp, .8) * (1 + .03 * Math.sin(tt * 11)) : 0, 1 - Math.exp(-dt * 6)); sound.set(MOOD, 0);
     if (MOOD === 'rain') { md.nextFlash -= dt; if (md.nextFlash < 0) { md.flash = 1; md.nextFlash = 14 + Math.random() * 18; sound.thunder(); } md.flash = Math.max(0, md.flash - dt * 2.2); const f = md.flash > 0 ? md.flash * (.6 + .4 * Math.sin(tt * 40)) : 0; G.uMoonK.value = f * 1.6; G.uMoonCol.value.set(.55, .65, 1).multiplyScalar(3); }
     if (md.hint > 0 && (md.hint -= dt) <= 0) $('hint').classList.add('gone');
@@ -158,7 +162,7 @@ export async function start(HX) {
     view(p) { Object.assign(me, p); aim.yaw = me.yaw; aim.pitch = me.pitch; cam.position.set(me.x, me.y + md.lift, me.z); cam.rotation.set(me.pitch, me.yaw, 0, 'YXZ'); },
     sound: { prepare: () => sound.prepare(), toggle: () => sound.toggle() },
     // for the test tools only
-    PS, T: () => T, room, md, keys, L, G, LOOK, WHO, renderer, go, answer, tapAt, ok, blocks, doorLocal, spiral, startAt, CX, info() { return { W, HH, pr: HX.size.pr, hi, mood: MOOD, mode: md.mode, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; },
+    PS, T: () => T, room, md, keys, L, G, LOOK, WHO, renderer, go, answer, tapAt, hit: (x, y) => tapAt(x, y, true), ok, blocks, doorLocal, spiral, startAt, CX, info() { return { W, HH, pr: HX.size.pr, hi, mood: MOOD, mode: md.mode, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; },
     pose(o) { md.mode = 'shot'; G.uFade.value = 1; G.uFog.value = o.fog ?? LOOK.fog; Object.assign(me, { x: 0, y: EYE, z: 0, yaw: 0, pitch: 0 }, o); aim.yaw = me.yaw; aim.pitch = me.pitch; look.x = look.y = 0; md.lift = o.lift || 0; if (o.lamp != null) md.lampOn = !!o.lamp; time = o.time ?? 30; md.flash = o.flash || 0; md.nextFlash = 99; step(0); if (o.flash) { G.uMoonK.value = o.flash * 1.6; } frame(); },
     bench(n = 60) { const t = performance.now(), px = new Uint8Array(4); for (let i = 0; i < n; i++) { step(1 / 60); frame(); } gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return (performance.now() - t) / n; } };
   if (HX.saved) md.lampOn = HX.saved.lamp;

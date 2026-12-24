@@ -1,0 +1,20 @@
+// Footprints in the snow: two people's, from the front doors down to the gamekeeper's cabin, and the visitor's own behind the visitor. One quad each, drawn over the ground by doubling or halving what is already there.
+import * as THREE from 'three';
+import { SNOW } from './xm_snow.js';
+import { PLAN } from './d_where.js';
+
+const STEP = .74, OWN = 220;
+export function prints(ctx) { const { G, far } = ctx; let rnd = 5; const r = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
+  const vs = `attribute vec4 p; attribute vec3 s; varying vec2 vQ; varying vec4 vL; uniform vec3 uSunD; void main(){ float c=cos(p.w), n=sin(p.w); vec2 q=position.xz*vec2(.22,.36); vec3 w=vec3(q.x*c+q.y*n,0.,-q.x*n+q.y*c); w.y=dot(s.xy,w.xz)+.02; w+=p.xyz; float d=distance(w,cameraPosition); vQ=position.xz; vL=vec4(dot(uSunD.xz,vec2(c,-n)),dot(uSunD.xz,vec2(n,c)),(1.-smoothstep(26.,44.,d))*abs(s.z),s.z);
+    gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); gl_Position.z-=.0012*gl_Position.w*min(1.,4./d); if(vL.z<.01) gl_Position=vec4(2.,2.,2.,1.); }`;
+  const fs = `varying vec2 vQ; varying vec4 vL; float boot(vec2 q){ q.x*=sign(vL.w); float a=length((q-vec2(.03,-.22))/vec2(.36,.42)), b=length((q-vec2(-.02,.42))/vec2(.29,.26)); return min(a,b); }
+    void main(){ float b=boot(vQ), in_=1.-smoothstep(.82,1.08,b), rim=(1.-smoothstep(.0,.42,abs(b-1.22)))*.5; vec2 e=vec2(.06,0.), g=vec2(boot(vQ+e.xy)-b,boot(vQ+e.yx)-b)/.06; float wall=(1.-smoothstep(.0,.4,abs(b-.95)))*dot(g,normalize(vL.xy+1e-4))*.16; float v=1.-.46*in_+rim*.30-wall*1.6; gl_FragColor=vec4(vec3(mix(.5,clamp(v,.3,1.9)*.5,vL.z)),1.); }`;
+  const quad = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), make = (n) => { const g = new THREE.InstancedBufferGeometry(); g.index = quad.index; g.setAttribute('position', quad.attributes.position); const p = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4), s = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); g.setAttribute('p', p); g.setAttribute('s', s); g.instanceCount = 0;
+    const m = new THREE.Mesh(g, far.mat(vs, fs, { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.SrcColorFactor })); m.frustumCulled = false; m.renderOrder = 2; m.name = 'xm_prints'; far.S.add(m); far.hideInMirror.push(m); return { g, p, s }; };
+  const put = (o, i, x, z, yaw, side, k) => { const y = G.groundAt0(x, z), e = .25; o.p.setXYZW(i, x, y, z, yaw); o.s.setXYZ(i, (G.groundAt0(x + e, z) - G.groundAt0(x - e, z)) / (2 * e), (G.groundAt0(x, z + e) - G.groundAt0(x, z - e)) / (2 * e), side * k); };
+  const line = [[-3, 14], [-60, 42], [-150, 74], [-262, 108], [PLAN.hut.x + 12, PLAN.hut.z - 3]], trail = make(1700); let n = 0;
+  for (const [off, ph] of [[-.35, 0], [.55, .4]]) { let side = 1, walk = ph; for (let i = 0; i < line.length - 1; i++) { const [ax, az] = line[i], [bx, bz] = line[i + 1], L = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / L, dz = (bz - az) / L; for (; walk < L; walk += STEP * (.9 + .2 * r())) { side = -side; const w = Math.sin((walk + i * 90) * .11 + off * 3) * .5 + off + side * .13; if (n < 1700) put(trail, n++, ax + dx * walk - dz * w, az + dz * walk + dx * w, Math.atan2(-dx, -dz) + side * .12 + (r() - .5) * .15, side, 1); } walk -= L; } }
+  trail.g.instanceCount = n;
+  const own = make(OWN); let at = 0, last = null, side = 1; G.live.push(() => { const m = G.me, up = m.y - G.eye - G.groundAt0(m.x, m.z); if (G.inside || G.fly?.on || Math.abs(up) > .25) { last = null; return; } if (!last) { last = [m.x, m.z]; return; } const dx = m.x - last[0], dz = m.z - last[1], L = Math.hypot(dx, dz); if (L > 3) { last = [m.x, m.z]; return; } if (L < STEP) return; last = [m.x, m.z]; const s = SNOW.at(m.x, m.z); if (s.depth < .06 || s.trod > .8) return;
+    side = -side; put(own, at, m.x - dz / L * side * .13, m.z + dx / L * side * .13, Math.atan2(-dx, -dz) + side * .1, side, 1 - s.trod * .6); at = (at + 1) % OWN; own.g.instanceCount = Math.max(own.g.instanceCount, at || OWN); own.p.needsUpdate = own.s.needsUpdate = true; });
+}
