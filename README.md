@@ -53,7 +53,7 @@ The first visit takes about a minute to prepare. Later visits are much quicker.
 - **Take me:** choose a place from the list and it leads you there. Pause, or push the circle to take over.
 - **Broom:** out in the grounds, tap it to rise, push the circle to fly the way you look, and tap Land to come down. You can land on the Astronomy Tower and take off from it again.
 - **Double tap:** look at a stair or a corridor and tap twice to walk on that way. One tap on the floor walks to that spot.
-- **Mini map:** tap the small round map for the plan of every floor.
+- **Mini map:** the way you face is always up. Tap the small round map for the plan of every floor.
 - **Christmas:** the castle is dressed for Christmas, with snow outside. Tap the holly to put the ordinary castle back, and again for Christmas.
 - **Keyboard:** W A S D or the arrow keys to run, hold Shift to walk, drag to look. On the broom, Space climbs and Shift sinks.
 
