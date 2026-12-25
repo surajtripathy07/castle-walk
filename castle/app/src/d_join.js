@@ -56,20 +56,22 @@ export function join(E) {
       { const things = [], rt = E.tiny, FS = G.far.S; FS.traverse(o => { if (o.isMesh || o.isPoints || o.isSprite || o.isLine) things.push(o); });
         // On the screen the grounds are drawn with their own tone curve, and into a picture without it: two forms of every program. Both are asked for a thing at a time, then waited for off the frame.
         const look = (f) => { const k = [renderer.toneMapping, renderer.toneMappingExposure, renderer.outputColorSpace]; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.setRenderTarget(null); try { return f(); } finally { [renderer.toneMapping, renderer.toneMappingExposure, renderer.outputColorSpace] = k; } };
-        for (const o of things) { try { look(() => renderer.compile(o, G.cam, FS)); } catch (e) { } await turn('grounds: program'); try { renderer.setRenderTarget(rt); renderer.compile(o, G.cam, FS); } catch (e) { } renderer.setRenderTarget(null); await turn('grounds: program'); }
+        // Only a few are under way at a time: the browser paints its own captions with the same compiler, and one caption behind a hundred shaders stopped the picture for three seconds.
+        const asked = [], under = () => asked.filter(m => !E.linked(m)).length;
+        for (const o of things) { while (under() > 2) { await new Promise(r => setTimeout(r, 10)); await turn('grounds: shaders under way'); } try { look(() => renderer.compile(o, G.cam, FS)); } catch (e) { } await turn('grounds: program'); try { renderer.setRenderTarget(rt); renderer.compile(o, G.cam, FS); } catch (e) { } renderer.setRenderTarget(null); asked.push(o.material); await turn('grounds: program'); }
         for (const o of things) { try { const a = look(() => renderer.compileAsync(o, G.cam, FS)); renderer.setRenderTarget(rt); const b = renderer.compileAsync(o, G.cam, FS); renderer.setRenderTarget(null); await a; await b; } catch (e) { } renderer.setRenderTarget(null); await turn('grounds: program ready'); }
         rt.scissor.set(0, 0, 1, 1); rt.scissorTest = true;
         const mr = G.far.RT, hid = new Set(G.far.hideInMirror); mr.scissor.set(0, 0, 1, 1); mr.scissorTest = true;
         // Each kind of picture it will be drawn into (the screen, the lake's mirror) is tried too: some devices finish a program only when it first draws into that kind.
         for (const o of things) { const was = o.visible, fc = o.frustumCulled; o.visible = true; o.frustumCulled = false;
-          for (const to of [rt, null, hid.has(o) || o === G.far.lake ? 0 : mr]) { if (to === 0) continue; renderer.setRenderTarget(to); try { if (!to) { renderer.setScissor(0, 0, 1, 1); renderer.setScissorTest(true); look(() => renderer.render(o, G.cam)); } else renderer.render(o, G.cam); } catch (e) { } if (!to) { renderer.setScissorTest(false); renderer.setScissor(0, 0, size.W, size.HH); } renderer.setRenderTarget(null); o.visible = false; await turn('grounds: sent ' + (to === rt ? '' : to ? 'mirror ' : 'screen ') + (o.name || o.type)); o.visible = true; }
+          for (const to of [null, hid.has(o) || o === G.far.lake ? 0 : mr]) { if (to === 0) continue; renderer.setRenderTarget(to); try { if (!to) { renderer.setScissor(0, 0, 1, 1); renderer.setScissorTest(true); look(() => renderer.render(o, G.cam)); } else renderer.render(o, G.cam); } catch (e) { } if (!to) { renderer.setScissorTest(false); renderer.setScissor(0, 0, size.W, size.HH); } renderer.setRenderTarget(null); o.visible = false; await turn('grounds: sent ' + (to ? 'mirror ' : 'screen ') + (o.name || o.type)); o.visible = true; }
           o.visible = was; o.frustumCulled = fc; }
         rt.scissorTest = false; rt.scissor.set(0, 0, rt.width, rt.height); mr.scissorTest = false; mr.scissor.set(0, 0, mr.width, mr.height); }
       // One whole picture, into a single pixel of the screen, so that nothing is left to do in the visitor's first real frame outside.
       renderer.setScissor(0, 0, 1, 1); renderer.setScissorTest(true); try { G.frame({ mode: 'arch', shut: false }); } finally { renderer.setScissorTest(false); renderer.setScissor(0, 0, size.W, size.HH); } renderer.setRenderTarget(null); await turn('grounds: drawn');
       J.G = G; pl.api = api(); pl.level = 'full'; J.steps = J.slices.length; J.state = 'ready'; J.log.push(['built', Math.round(performance.now() - t)]); } catch (e) { J.state = 'failed'; J.error = String(e.stack || e); console.error(e); } };
   const drop = () => { if (!G || S.owner === 'grounds') return; E.setSound(pl, false); G.dispose(); G = J.G = null; pl.api = null; pl.level = 'none'; J.state = 'none'; renderer.renderLists.dispose(); J.log.push(['dropped']); };
-  J.build = build; J.drop = drop;
+  J.build = build; J.drop = drop; J.mask = maskMesh;
 
   // ---- The visitor's distance from the doors on the inside, in castle metres; a large number when the visitor is not in the Entrance Hall.
   const inner = () => { const h = hall(); if (S.owner === HALL && h?.api) { const p = out(h, h.api.me.x, h.api.me.z); return p.z > -34 && Math.abs(p.x) < 16 ? Math.hypot(p.x, p.z - DOOR.z) : 1e9; } return 1e9; };

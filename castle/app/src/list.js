@@ -3,7 +3,7 @@ import { GROUPS, ends, FLOOR, NAMES, find, inOwn } from './places.js'; import { 
 export const DOORSTEP = 'The front doors and the grounds';
 const KINDS = [
   ['Great rooms', ['Great Hall', 'Entrance Hall', 'Library', 'Kitchens', 'Hospital wing', 'Trophy room', 'Staffroom', 'The champions’ chamber', 'The first-years’ chamber']],
-  ['Common rooms and dormitories', ['The Fat Lady', 'Gryffindor common room', "The boys' dormitory", "The girls' dormitory", 'Ravenclaw door', 'Hufflepuff common room', 'Slytherin common room']],
+  ['Common rooms and dormitories', ['The Fat Lady', 'Gryffindor common room', "The boys' dormitory", "The girls' dormitory", 'Ravenclaw door', 'Ravenclaw dormitory', 'Hufflepuff common room', 'Hufflepuff dormitory', 'Slytherin common room', 'Slytherin dormitory']],
   ['Classrooms', ['Potions', 'Charms', 'Transfiguration', 'Defence Against the Dark Arts', 'Below the Divination trapdoor', 'Classroom eleven', 'History of Magic', 'Ancient Runes', 'Arithmancy', 'Muggle Studies', 'The creatures classroom', 'Dungeon five', 'Classroom by the witch', 'Last classroom', 'Spare classroom', 'Empty classroom']],
   ["Teachers' rooms", ['The gargoyle', "The headmaster's office", "The headmaster's door", "Professor McGonagall's study", "Snape's office", "Professor Flitwick's office", "Slughorn's office", "Professor Sinistra's room", "The Defence teacher's office", "Filch's office"]],
   ['Secrets and trouble', ['Room of Requirement', 'The forbidden corridor', 'The forbidden door', "The heir's message", 'One-eyed witch', 'Vanishing Cabinet', "The twins' swamp", 'The deathday party', "The mirror's empty classroom", 'The broom closet']],
@@ -57,7 +57,7 @@ export function makeList({ G, X, W, S, list, close, times }) {
   // The deep ones are counted here. The words wait until the visitor is walking again and nothing else is being said, and for the mirror until the visitor has come away from it.
   const told = new Set(); let first = true; if (ways) setInterval(() => { if (S.title || document.hidden) return; const at = W.cells.get(S.cell)?.place || '', glass = !!globalThis.CLOAK?.done;
     for (const [id, name, , places] of DEEP) { if (!ways.seen.has(id) && (places ? S.owner === 'castle' && places.test(at) : glass)) { ways.seen.add(id); X.keep(); if (!first) told.add(id); } }
-    first = false; if (told.size && !S.ride && !/^td_(snare|potions)$/.test(S.cell) && !X.telling() && !document.getElementById('place').classList.contains('on') && !/erised/.test(S.owner + S.cell)) { const [id] = told; told.delete(id); G.say(secrets.find(q => q.id === id).name, '', ways.tell(id)); } }, 900);
+    first = false; if (told.size && !S.ride && !/^td_(snare|potions)$/.test(S.cell) && !X.telling() && !document.getElementById('place').classList.contains('on') && !/erised/.test(S.owner + S.cell)) { const [id] = told; told.delete(id); G.say(secrets.find(q => q.id === id).name, '', ways.tell(id)); G.talk = performance.now() + 5200; /* the place's own name waits, or it would cover this line at once */ } }, 900);
 
   // ---------- what next ----------
   // Once a new place has been enjoyed a while, one quiet offer; after two that the visitor lets pass there are no more until the visitor has used the list themselves.

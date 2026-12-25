@@ -62,14 +62,14 @@ Some things answer a touch: the telescopes, the brass planets, the pear, and eig
 ## What is open
 
 - **Take me** lists 70 places inside the castle. You can go into 61 of them, eight are things to look at, and one is still shut. Out in the grounds it lists 12 more.
-- **All four common rooms:** Gryffindor, with a dormitory up each stair; Ravenclaw, where the knocker asks a riddle; Hufflepuff; and Slytherin. The passwords and riddles are made up for this project.
+- **All four common rooms, each with its dormitories:** Gryffindor; Ravenclaw, where the knocker asks a riddle; Hufflepuff; and Slytherin. The passwords and riddles are made up for this project.
 - **Rooms:** the Great Hall, the Kitchens, the library, the hospital wing, the headmaster's office, the teachers' rooms, the classrooms, the bathrooms, the Owlery, the Astronomy Tower and the Room of Requirement.
 - **Below the school:** the Chamber of Secrets, and the rooms under the trapdoor.
 - **Fifteen secret ways**, behind tapestries, panels, statues and a mirror. The ways that lead out of the school stop before the end.
 - **The grounds:** walk out of the front doors to the drive and the gates, the gamekeeper's cabin, the boats in their harbour under the castle, two clearings in the Forest, the Whomping Willow, the beech by the lake, greenhouse three and the Quidditch pitch.
 - **Still shut:** the classroom where the mirror stood, for most of the year, and the door to the vegetable patch.
 - **Night, morning and dusk:** the round button at the top left picks the hour, or lets it turn by itself. The rooms and the views from the windows follow it.
-- **Signs of life:** ghosts, Peeves, the caretaker's cat, owls in the Owlery, suits of armour that stir, and portraits that turn their heads and blink.
+- **Signs of life:** ghosts, a pixie loose in the Defence classroom, Peeves, the caretaker's cat, owls in the Owlery, suits of armour that stir, and portraits that turn their heads and blink.
 - **Not built:** the students and teachers. Only one of the five moving stairs on the map moves. The station and the village stand across the lake, but only to look at. The tunnel under the Willow isn't built.
 
 ## Maps

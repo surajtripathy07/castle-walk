@@ -1,0 +1,6 @@
+// Where the Hufflepuff vine runs and where its flowers hang. Imports nothing: the live layer loads before the kit that builds rooms, and both must agree on every flower.
+const TAU = Math.PI * 2, hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+export const roof = (r, R) => 2.42 + .86 * (1 - (r / R) ** 2);
+// The vine's own way round the roof: a wandering ring over the beds' feet, out of a tub by the window and back to it.
+export const vine = (q) => Array.from({ length: 73 }, (_, i) => { const a = i / 72 * TAU, r = 2.55 + .55 * Math.sin(a * 3 + .6) + .16 * Math.sin(a * 7); return [q.c[0] + Math.cos(a) * r, q.y + Math.min(roof(r, q.R) - .14, 2.62 + .10 * Math.sin(a * 5) - .10 * Math.abs(Math.sin(a * 6))), q.c[1] + Math.sin(a) * r]; });
+export const blossoms = (q) => { const V = vine(q), out = []; V.forEach((p, i) => { if (i === 72) return; for (let k = 0; k < 2; k++) { if (hash('bl' + i + k) < .22) continue; const a = hash('ba' + i + k) * TAU, l = .05 + .26 * hash('bd' + i + k); out.push([p[0] + Math.cos(a) * (.06 + .14 * hash('br' + i + k)), p[1] - l, p[2] + Math.sin(a) * (.06 + .14 * hash('br' + i + k)), .070 + .055 * hash('bs' + i + k)]); } }); return out; };

@@ -153,4 +153,6 @@ const deepAt = (own) => { const l = own.uLo?.value; return own.uOcc || !l || own
 export const zcCoat = (own, k) => COATS[deepAt(own)]?.[k];
 const shedOnly = (src) => src.replace(/\bvM\b/g, (w, i) => src.slice(i - 12, i) === 'flat in int ' ? w : '7').replace('int zM=7;', 'const int zM=7;');
 const settled = { 1: (s, coat) => coat?.ZCSKIN ? shedOnly(s) : s.replaceAll('if(zM==31){', 'if(false){'), 2: (s, coat) => (coat?.ZCTRAIL ? /* the wet track's uv says how far along the track a dot lies; read as the floor's, it laid small paving in the wet */ s.replace('vec2 Q=vU;', 'vec2 Q=vec2(0.);') : s).replace(' if(K<3){ alb*=mix(', ' if(false){ alb*=mix(') };
+// A box of corridor that is given the bathroom's shader, for whoever makes that ready before the bathroom itself is there.
+export const BATH_BOX = { lo: [-90, 5, -35], size: [30, 20, 30] };
 export const zcStone = (src, own, coat) => { const d = deepAt(own), l = own.uLo?.value, z = own.uSz?.value; if (d) return [settled[d](below(src), coat), { defines: { ZCDEEP: d, ...coat } }]; if (own.uOcc || !l || z.x > 999) return [src]; return l.x < -80 && l.x + z.x > -72 && l.y < 13 && l.y + z.y > 13 && l.z < -25 && l.z + z.z > -17 ? [src, { defines: { ZCBATH: 1, ZCDEEP: 0 } }] : [src]; };
