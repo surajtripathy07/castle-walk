@@ -15,6 +15,14 @@
   new MutationObserver(opened).observe(go, { attributes: true }); opened();
   go.addEventListener('click', () => once('castle_walk_in'));
   new MutationObserver(() => { const place = name.textContent.trim(); if (place) once('castle_place', { place }, 'at ' + place); }).observe(name, { childList: true, characterData: true, subtree: true });
+  // The answer is in the event's name, so the ordinary reports show it: castle_offer_hall, castle_offer_list, castle_offer_walked.
+  const offer = document.getElementById('firstgo');
+  if (offer) new MutationObserver(() => once('castle_offer_' + offer.dataset.choice)).observe(offer, { attributes: true, attributeFilter: ['data-choice'] });
+  document.addEventListener('click', (e) => {
+    if (e.target.closest?.('#goto, #fall')) once('castle_takeme_open');
+    const row = e.target.closest?.('#list [data-n], #list [data-by]'), place = row?.querySelector('span')?.firstChild?.textContent.trim();
+    if (place) once('castle_takeme_go', { place }, 'go ' + place);
+  }, true);
   for (const type of ['pointerdown', 'click']) document.addEventListener(type, (e) => { const b = e.target.closest?.('button')?.textContent.trim(); if (b === 'Broom') once('castle_broom'); if (b === 'Land on the tower') once('castle_tower_landing'); }, true);
   addEventListener('error', (e) => { if (e.message) once('castle_error', { message: e.message.slice(0, 90) }); });
   document.getElementById('view')?.addEventListener('webglcontextlost', () => once('castle_error', { message: 'picture lost' }));
