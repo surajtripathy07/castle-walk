@@ -1,0 +1,24 @@
+// The flying keys: one shape, drawn hundreds of times, each on a path of its own worked out from its number. Main thread.
+import { HEAD_F, UNPACK } from './zf_glsl.js'; import { relight } from './zf_live.js'; import { drop } from './zf_fire.js';
+const FLOCK = 230, T3 = () => window.THREE_SHARED;
+/* The last key is the big silver one: it goes where the gates say, not on a path. */
+const keyV = `${UNPACK} uniform vec3 uMid,uEye,uBig; uniform float uTime,uFace,uHeld; out vec3 vP,vN,vC; out float vW; flat out int vI; flat out vec4 vS;
+vec4 r4(float i){ return fract(sin(i*vec4(12.9898,78.233,37.719,4.581)+vec4(.3,1.7,2.9,5.1))*43758.5453); }
+vec3 way(vec4 s,vec4 q,float t){ float dir=s.x<.64?1.:-1., a=s.y*6.2832+dir*t*mix(.20,.46,q.x)+.55*sin(t*.31+q.y*6.), breathe=.5+.5*sin(t*.23+q.z*6.2832); float R=mix(1.6,6.9,sqrt(s.z))*mix(.72,1.,breathe); float h=mix(-1.6,5.2,s.w)+.9*sin(t*mix(.35,.8,q.w)+q.x*6.)+.22*sin(t*2.3+q.y*9.); h=min(h,5.8-R*.34); return uMid+vec3(cos(a)*R,h,sin(a)*R*1.28); }
+void main(){ int i=gl_InstanceID; vI=i; vec4 s=r4(float(i)+1.),q=r4(float(i)+401.); vS=q; bool big=i==0; vec3 r=position.xyz*uK+uO,n=normalize(aN.xyz); vec2 u=aU/224.; vW=u.y; vC=aC.rgb;
+  float k=big?2.1:mix(.92,1.45,q.z), rate=big?17.:mix(26.,40.,q.x), glide=big?0.:smoothstep(.55,.95,sin(uTime*mix(.7,1.3,q.y)+q.w*6.2832)); float beat=mix(sin(uTime*rate+q.w*6.2832)*.95+.12,.42+.08*sin(uTime*3.+q.x*9.),glide);
+  if(u.x!=0.){ float d=abs(r.x); float a=beat*(.55+1.1*d/.24); if(big&&u.x>0.){ a=-.35+.40*beat; r.y-=.9*max(0.,d-.10); r.z-=.5*max(0.,d-.10); } float c=cos(a),e=sin(a); vec3 m=vec3(u.x*d*c,r.y-.06,r.z+d*e); r=vec3(m.x,.06+m.y*.55,m.z-m.y*.75); n=normalize(vec3(-u.x*e,.35,c)); }
+  vec3 P,F; if(big){ P=uBig; F=vec3(sin(uFace),0.,cos(uFace)); } else { P=way(s,q,uTime); F=way(s,q,uTime+.12)-P; }
+  float climb=big?.1:clamp(F.y/(length(F.xz)+.001),-.8,.8); F=normalize(vec3(F.x,0.,F.z)+1e-5); vec3 R=vec3(F.z,0.,-F.x); float lean=big?.55+.12*sin(uTime*3.1)+uHeld*.25:.75-climb*.5+.18*sin(uTime*2.1+q.y*20.), roll=big?.35*sin(uTime*5.)*(1.+uHeld):.35*sin(uTime*1.3+q.z*20.);
+  /* the shaft hangs down and trails behind; the wings beat about the way it flies */
+  vec3 U=normalize(vec3(0.,cos(lean),0.)+F*sin(lean)), B=cross(R,U); vec3 R2=R*cos(roll)+B*sin(roll); B=cross(R2,U); P+=(R2*r.x+U*r.y+B*r.z)*k; vN=R2*n.x+U*n.y+B*n.z; vP=P; gl_Position=projectionMatrix*viewMatrix*vec4(P,1.); }`;
+const keyF = `${HEAD_F} in vec3 vP,vN,vC; in float vW; flat in int vI; flat in vec4 vS; uniform vec3 uMid; out vec4 o;
+vec3 lamp(vec3 P){ float s=5.1, z=uMid.z+(floor((P.z-uMid.z)/s)+.5)*s; return vec3(uMid.x+sign(P.x-uMid.x)*8.1,uMid.y-4.7+(P.y>uMid.y-3.4?2.5:0.),clamp(z,uMid.z-7.7,uMid.z+7.7)); }
+void main(){ bool big=vI==0; vec3 V=normalize(uEye-vP),N=normalize(vN); if(dot(N,V)<0.) N=-N; vec4 D; vec3 l0=lamp(vP)-vP,l1=vec3(2.*(uMid.x-vP.x),0.,0.)+l0*vec3(-1.,1.,1.); vec3 c;
+  if(vW>0.){ float h=vS.x*7.; vec3 col=h<1.?vec3(.95,.10,.06):h<2.?vec3(1.,.42,.03):h<3.?vec3(1.,.78,.08):h<4.?vec3(.08,.66,.20):h<5.?vec3(.05,.38,.95):h<6.?vec3(.42,.14,.86):vec3(.95,.24,.50); if(big) col=vec3(.04,.30,1.); float tip=smoothstep(.02,.26,vW); col=mix(col*.55,mix(col,vec3(1.),.14),tip)*vC; vec3 L=room(vP,N,.8,D), Lb=room(vP,-N,.8,D); vec3 H=normalize(normalize(l0)+V); c=col*(L*1.15+Lb*.75)+vec3(1.,.8,.55)*pow(max(0.,dot(N,H)),14.)*.10; }
+  else { float m=vS.y; vec3 met=big?vec3(.40,.44,.51)*(.55+.75*n2(vP.xy*60.)):m<.55?vec3(1.,.70,.28):m<.8?vec3(.80,.80,.80):vec3(.55,.36,.22); vec3 L=room(vP,N,.35,D),R=reflect(-V,N); float env=.35+.65*smoothstep(-.6,.8,R.y), k0=pow(max(0.,dot(R,normalize(l0))),42.)*7./(1.+dot(l0,l0)*.05), k1=pow(max(0.,dot(R,normalize(l1))),42.)*5./(1.+dot(l1,l1)*.05); vec4 D2; c=met*(L*.35+room(vP,R,.6,D2)*env*.95+vec3(1.,.72,.42)*(k0+k1)); }
+  o=vec4(tone(c),1.); }`;
+/* The same flock again, pressed on to the floor: what moves overhead is felt there, and the floor is not one flat brown. */
+const shadeV = keyV.replace('vP=P; gl_Position', 'float down=uMid.y-7.4, high=P.y-down; vS.x=.85*exp(-high*.13)*step(abs(P.x-uMid.x),7.5); P.xz+=(P.xz-uMid.xz)*high*.05; P.y=down+.028; vP=P; gl_Position');
+const shadeF = `${HEAD_F} in vec3 vP; flat in vec4 vS; out vec4 o; void main(){ o=vec4(0.,0.,0.,vS.x*smoothstep(26.,12.,length(uEye-vP))); }`;
+export function makeKeys(m, mid, warm) { const T = T3(), u = { uMid: { value: new T.Vector3(...mid) }, uBig: { value: new T.Vector3() }, uFace: { value: 0 }, uHeld: { value: 0 } }, all = relight(m.key, FLOCK, keyV, keyF, u); const T_ = T3(), shade = relight(m.key, 120, shadeV, shadeF, u, { order: 2, transparent: true, blending: T_.CustomBlending, blendSrc: T_.OneFactor, blendDst: T_.OneMinusSrcAlphaFactor, depthWrite: false }); warm?.(all); warm?.(shade); return { set(p, face, held) { u.uBig.value.set(...p); u.uFace.value = face; u.uHeld.value = held; }, dispose: drop([all, shade]) }; }

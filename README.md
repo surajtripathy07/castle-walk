@@ -113,6 +113,7 @@ The website counts visits with Google Analytics: pages opened, how long the cast
 | Photographs of grass, leaves and pine needles | [ambientCG](https://ambientcg.com) | CC0 |
 | The scream in the library | [UncleSigmund, Freesound, by way of Wikimedia Commons](https://commons.wikimedia.org/wiki/File:UncleSigmund_-_ahhh_(cc0)_(freesound).mp3) | CC0 |
 | The stag, reduced to points of light | [Quaternius](https://poly.pizza/m/tQdzbZ1Cmw) | CC0 |
+| The bodies and faces of the ghosts and Peeves | [MakeHuman](https://github.com/makehumancommunity/makehuman) | CC0 |
 | 124 paintings on the castle walls | [Cleveland Museum of Art](https://www.clevelandart.org/open-access) | CC0 |
 | 30 portraits in the headmaster's office | [The Metropolitan Museum of Art](https://www.metmuseum.org/about-the-met/policies-and-documents/open-access) | CC0 |
 | Six paintings, by Franz Xaver Winterhalter, Joshua Reynolds, Thomas Duncan, Amélie Lundahl and Eduard von Grützner (two) | [Wikimedia Commons](https://commons.wikimedia.org) | Public domain |
