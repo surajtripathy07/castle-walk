@@ -9,7 +9,7 @@ export const PLAN = {
   steps: { z0: 3.4, n: 13, rise: 2 / 13, going: .4, w0: 8, w1: 10.5, get z1() { return this.z0 + this.n * this.going; } },
   hut: { x: -352, z: 144 }, gates: { x: -320, z: 420 }, willow: { x: -167, z: 191 }, beech: { x: -238, z: 66 }, pitch: { x: 67, z: 215 }, glass: { x: -154, z: -70 },
   ways: DRIVE.slice(0, -1).map((a, i) => [a[0], a[1], DRIVE[i + 1][0], DRIVE[i + 1][1], 2.5]),
-  gone: [[0, 343, 12, 9], [-352, 144, 9, 9]],
+  gone: [[-352, 144, 9, 9], [-560, 0, 164, 352], [-96, 342, 301, 18], [282, 155, 78, 190] /* the last three: the outside design's own wall, never solid: it crossed both of the Forest's paths and the drive. The wall that counts is in w_wall.js */],
   // Names shown once each, in our own words: [title, line, x, z, how far it reaches]
   names: [['The front steps', 'The oak doors behind you, the lawns falling away in front.', 0, 6, 16]],
   prep(groundAt, head) { for (const f of this.preps) f(groundAt, head); }, preps: [],

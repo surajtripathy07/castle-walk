@@ -1,0 +1,15 @@
+// Every feather of one pair of wings, each with its place on a wing bone and the two ways it can point: folded along the flank, and spread.
+// Bone frames: x along the bone, y the upper face, z the leading edge. An angle turns from the bone toward the trailing edge.
+const SIZE = 1.28, BASE = [.36, .54, .30]; export const ARM = BASE.map(l => l * SIZE), FEATHER = { flight: 0, covert: 1, under: 2 };
+const D = Math.PI / 180;
+export function wingFeathers() { const Q0 = [], Q1 = [], Q2 = []; let s = 11; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, mix = (a, b, t) => a + (b - a) * t;
+  const put = (bone, x, y, z, a0, a1, len, wid, lay, kind, slot = 0) => { for (const side of [0, 3]) { Q0.push(26 + side + bone, x * SIZE, y * SIZE, z * SIZE); Q1.push((a0 + (rnd() - .5) * 2.5) * D, (a1 + (rnd() - .5) * 3) * D, len * SIZE * (.97 + .06 * rnd()), wid * SIZE); Q2.push(lay, rnd(), kind, slot); } };
+  const rows = []; // the flight feathers, from the outermost finger to the one against the back
+  for (let i = 0; i < 10; i++) { const t = i / 9; rows.push([2, mix(.295, .015, t), -.012, mix(-1, 11, t), mix(-9, 80, Math.pow(t, .86)), i === 0 ? .62 : mix(.86, .55, Math.abs(t - .18) / .82), .060, -.020 + .0016 * i, i < 6 ? 1 - i / 6 : 0]); }
+  for (let i = 0; i < 14; i++) { const t = i / 13; rows.push([1, mix(.515, .010, t), -.016, mix(141, 150, t), mix(83, 101, t), mix(.54, .47, t), .062, .004 + .0018 * i, 0]); }
+  for (let i = 0; i < 6; i++) { const t = i / 5; rows.push([0, mix(.35, .08, t), -.022, mix(4, 13, t), mix(97, 108, t), mix(.42, .30, t), .060, .032 + .0016 * i, 0]); }
+  for (const [b, x, z, a0, a1, len, wid, lay, slot] of rows) { put(b, x, 0, z, a0, a1, len, wid, lay, FEATHER.flight, slot);
+    put(b, x + .008, .014, z + .012, a0, a1 + 2, len * (b === 2 ? .40 : .50), wid * .80, lay + .010, FEATHER.covert); put(b, x + .002, .024, z + .026, a0, a1 + 3, len * (b === 2 ? .22 : .29), wid * .62, lay + .016, FEATHER.covert); put(b, x + .005, -.014, z + .012, a0, a1 + 2, len * .46, wid * .85, lay - .008, FEATHER.under); put(b, x + .004, -.022, z + .030, a0, a1 + 3, len * .24, wid * .7, lay - .014, FEATHER.under); }
+  BASE.forEach((L, b) => { const thick = [.045, .035, .018][b], n = [7, 11, 7][b], a0 = [10, 146, 8][b], a1 = [100, 92, 62][b]; for (let r = 0; r < 4; r++) for (let i = 0; i < n; i++) { const x = L * (i + (r % 2) * .5 + .2) / n, c = [.55, .15, -.5, -1.3][r], z = -Math.sin(c - .5) * thick * 1.1 + .004; put(b, x, Math.cos(c - .4) * thick * .68 + .004, z * (b === 2 ? .8 : 1), a0, a1, [.13, .12, .10, .085][r] * (b === 2 ? .75 : 1), .026, .020, FEATHER.covert); }
+    for (let r = 0; r < 3; r++) for (let i = 0; i < n; i++) { const x = L * (i + (r % 2) * .5 + .2) / n, z = [.75, .15, -.45][r] * thick; put(b, x, -Math.sqrt(1 - (z / thick) ** 2) * thick * .62 - .004, z, a0, a1, [.12, .13, .12][r] * (b === 2 ? .7 : 1), .028, -.012, FEATHER.under); } });
+  return { n: Q0.length / 4, Q0: new Float32Array(Q0), Q1: new Float32Array(Q1), Q2: new Float32Array(Q2) }; }

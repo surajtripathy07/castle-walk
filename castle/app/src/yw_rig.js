@@ -1,0 +1,80 @@
+// How the Whomping Willow is jointed and how it moves. Plain numbers only, so that every blow can be tried out without a page (tools/yw_try.mjs).
+// Metres round the middle of the tree's foot; azimuth `a` is the direction (cos a, sin a) in x and z; elevations are up from level.
+export const SEG = 5, PER = SEG + 1, FIRST = 3, NODES = 8; // every bough has five lengths and a fist of fingers; bones 0 to 2 are the ground, the trunk's waist and its head
+export const boneOf = (i, k) => FIRST + i * PER + k;
+export const BARK = 0, SCAR = 1, EARTH = 2, KNOT = 3, TWIG = 4, ROPES = [34, 11, 16, 12, 6]; // and how many ropes of bark go round a limb
+export const KEEP = 9.9, REACH = 16.5, SENSE = 27; // held off this far from its middle; struck at within this; felt coming within this
+
+const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), ss = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const mul = (o, a, b) => { for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) TMP[i * 3 + j] = a[i * 3] * b[j] + a[i * 3 + 1] * b[3 + j] + a[i * 3 + 2] * b[6 + j]; for (let i = 0; i < 9; i++) o[i] = TMP[i]; return o; }, TMP = new Float64Array(9);
+const turnAbout = (o, x, y, z, t) => { const c = Math.cos(t), s = Math.sin(t), k = 1 - c; o[0] = c + x * x * k; o[1] = x * y * k - z * s; o[2] = x * z * k + y * s; o[3] = y * x * k + z * s; o[4] = c + y * y * k; o[5] = y * z * k - x * s; o[6] = z * x * k - y * s; o[7] = z * y * k + x * s; o[8] = c + z * z * k; return o; };
+
+// Elevations of the five lengths at the top of a blow and where it lands. Drawn back over its own shoulder and folded, so that the fist stays in a phone's picture from 13 m. The outer half comes down nearly flat, so that it strikes along two metres and not with a point.
+const RAISED = [1.15, 1.45, 2.20, 2.90, 3.60], FALLEN = [.30, -.32, -.86, -.60, -.10];
+const STAGE = { wind: 1.15, hang: .22, fall: 1.2, lie: .55, drag: 2.6 };
+
+export function makeRig(T, ground) {
+  const B = T.boughs.map((b, i) => ({ ...b, i, p: new Float64Array(SEG), v: new Float64Array(SEG), y: new Float64Array(SEG), w: new Float64Array(SEG), tp: new Float64Array(SEG), ty: new Float64Array(SEG), rest: b.el, clench: 1, tc: 1, stage: null, t: 0, ph: (i * 2.399) % TAU, slow: .32 + .05 * ((i * 7) % 5), J1: b.J.map(j => [...j]), snow: 1, seen: 0 }));
+  const M = new Float32Array((FIRST + B.length * PER) * 12), R = new Float64Array(9), Q = new Float64Array(9), Q2 = new Float64Array(9), H = new Float64Array(9), HP = [0, 1.9, 0], trunk = { x: 0, z: 0, vx: 0, vz: 0, tw: 0, vt: 0, gx: 0, gz: 0, gt: 0 };
+  const put = (o, r, j0, j1, sc = 1, ax = null) => { let m = r; if (sc !== 1) { const S = [0, 0, 0, 0, 0, 0, 0, 0, 0]; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) S[i * 3 + j] = (i === j ? sc : 0) + ((.25 + .75 * sc) - sc) * ax[i] * ax[j]; m = mul(Q2, r, S); } o *= 12; for (let i = 0; i < 3; i++) { for (let j = 0; j < 3; j++) M[o + i * 4 + j] = m[i * 3 + j]; M[o + i * 4 + 3] = j1[i] - m[i * 3] * j0[0] - m[i * 3 + 1] * j0[1] - m[i * 3 + 2] * j0[2]; } };
+  const through = (bone, p, out) => { const o = bone * 12; out[0] = M[o] * p[0] + M[o + 1] * p[1] + M[o + 2] * p[2] + M[o + 3]; out[1] = M[o + 4] * p[0] + M[o + 5] * p[1] + M[o + 6] * p[2] + M[o + 7]; out[2] = M[o + 8] * p[0] + M[o + 9] * p[1] + M[o + 10] * p[2] + M[o + 11]; return out; };
+  const lean = (r, k) => { const x = trunk.x * k, z = trunk.z * k, l = Math.hypot(x, z) || 1e-9; turnAbout(r, z / l, 0, -x / l, l); return mul(r, turnAbout(Q, 0, 1, 0, trunk.tw * k), r); };
+  function pose(only = -1) {
+    put(0, turnAbout(R, 0, 1, 0, 0), [0, 0, 0], [0, 0, 0]); lean(R, .3); put(1, R, [0, .2, 0], [0, .2, 0]); const hp = through(1, HP, [0, 0, 0]); lean(H, 1); put(2, H, HP, hp);
+    for (const b of B) { if (only >= 0 && b.i !== only) continue; R.set(H); through(2, b.J[0], b.J1[0]); let dj = b.J1[0];
+      for (let k = 0; k < SEG; k++) { mul(R, R, turnAbout(Q, b.side[0], 0, b.side[2], b.p[k])); mul(R, R, turnAbout(Q, 0, 1, 0, -b.y[k])); put(boneOf(b.i, k), R, b.J[k], dj); dj = through(boneOf(b.i, k), b.J[k + 1], b.J1[k + 1]); }
+      const u = b.axis; put(boneOf(b.i, SEG), R, b.J[SEG], dj, b.clench, u); } }
+  for (const b of B) { const d = [0, 1, 2].map(o => b.J[SEG][o] - b.J[SEG - 1][o]), l = Math.hypot(...d); b.axis = d.map(v => v / l); }
+
+  const toJoints = (b, e, out) => { for (let k = 0; k < SEG; k++) out[k] = (e[k] - b.rest[k]) - (k ? e[k - 1] - b.rest[k - 1] : 0); return out; };
+  // Where a blow must end: the outer lengths lying on the ground `reach` from the middle, on the bearing `at`. Found by trying: the whole arm tipped, and bent, a little more or less.
+  function aim(b, at, reach) { const keep = [b.p.slice(), b.y.slice(), { ...trunk }]; b.y.fill(0); trunk.x = trunk.z = trunk.tw = 0; const e = [...FALLEN], got = () => { toJoints(b, e, b.p); pose(b.i); const a = b.J1[4], c = b.J1[SEG]; return [Math.hypot(c[0], c[2]), Math.min(c[1] - ground(c[0], c[2]), a[1] - ground(a[0], a[2]) + .1) - b.r * .42]; }; let P = 0, C = 0; const set = () => { for (let k = 0; k < SEG; k++) e[k] = FALLEN[k] + P + C * [.9, .35, -.5, -.6, .1][k]; };
+    for (let n = 0; n < 9; n++) { set(); const [r0, h0] = got(); P += .02; set(); const [r1, h1] = got(); P -= .02; C += .02; set(); const [r2, h2] = got(); C -= .02; const a = (r1 - r0) / .02, c = (r2 - r0) / .02, d = (h1 - h0) / .02, f = (h2 - h0) / .02, D = a * f - c * d || 1e-6, x = reach - r0, y = -h0; P = clamp(P + clamp((x * f - c * y) / D, -.25, .25), -.7, .7); C = clamp(C + clamp((a * y - d * x) / D, -.25, .25), -.9, 1.1); }
+    set(); const end = toJoints(b, e, new Float64Array(SEG)), miss = got(); b.p.set(keep[0]); b.y.set(keep[1]); Object.assign(trunk, keep[2]); const da = wrap(at - Math.atan2(b.J[SEG][2], b.J[SEG][0])); return { end, turn: clamp(da, -.75, .75), miss }; }
+
+  // One bough's blow: drawn back, held, let fall, left lying, dragged home.
+  function strike(b, at, reach) { b.blow = aim(b, at, reach); b.stage = 'wind'; b.t = 0; b.up = toJoints(b, RAISED, new Float64Array(SEG)); return b.blow; }
+  const W = { calm: [1.5, 1.7, 1.9, 2.2, 2.6], wind: [3.6, 3.3, 3.1, 3.0, 3.2], fall: [5.6, 6.2, 7.2, 8.8, 11], lie: [9, 9, 10, 11, 12], drag: [1.9, 2.0, 2.1, 2.3, 2.6] };
+  let clock = 0; const hits = [];
+  function step(dt, { tense = 0, at = 0, breath = 1 } = {}) { clock += dt; hits.length = 0; const n = Math.max(1, Math.ceil(dt * 200)), h = dt / n; trunk.gx = trunk.gz = trunk.gt = 0;
+    for (const b of B) { const near = Math.cos(at - b.a), s = clock * b.slow + b.ph; let w = W.calm, z = .75; b.seen += ((tense > b.i % 7 * .10 ? tense : 0) - b.seen) * Math.min(1, dt * 1.6); const T1 = b.seen;
+      for (let k = 0; k < SEG; k++) { const f = k + 1, quiver = T1 * .010 * f * Math.sin(clock * (5.3 + .7 * k) + b.ph * 3 + k) * (b.strikes ? 1 : .6); b.tp[k] = breath * (.011 * f * Math.sin(s - .5 * k) + .006 * Math.sin(s * 2.7 + k)) + T1 * [.17, .20, .10, .03, -.18][k] * (.75 + .25 * near) + quiver; b.ty[k] = breath * .012 * f * Math.sin(s * .61 + 1.3 - .4 * k) + quiver * .6 + T1 * clamp(wrap(at - b.a), -.8, .8) * [.10, .10, .07, .04, .02][k] * (b.strikes ? Math.max(0, .4 + near) : 0); }
+      b.tc = 1 - .42 * T1;
+      if (b.stage) { b.t += dt; const { end, turn } = b.blow, dx = Math.cos(b.a + turn), dz = Math.sin(b.a + turn), was = b.stage;
+        const yaw = (g) => { for (let k = 0; k < SEG; k++) b.ty[k] = turn * [.42, .26, .17, .10, .05][k] * g; };
+        if (was === 'wind') { const g = ss(0, STAGE.wind * .8, b.t); w = W.wind; z = .9; for (let k = 0; k < SEG; k++) b.tp[k] = b.tp[k] * (1 - g) + b.up[k] * ss(k * .06, STAGE.wind * .72 + k * .05, b.t); yaw(g); b.tc = .5; trunk.gx -= dx * .055 * g; trunk.gz -= dz * .055 * g; trunk.gt += turn * .05 * g; if (b.t > STAGE.wind) b.stage = 'hang', b.t = 0; }
+        else if (was === 'hang') { w = W.wind; z = .9; for (let k = 0; k < SEG; k++) b.tp[k] = b.up[k] + .012 * (k + 1) * Math.sin(clock * 31 + k); yaw(1); b.tc = .42; trunk.gx -= dx * .075; trunk.gz -= dz * .075; if (b.t > STAGE.hang) b.stage = 'fall', b.t = 0; }
+        else if (was === 'fall') { w = W.fall; z = .52; for (let k = 0; k < SEG; k++) b.tp[k] = b.t > k * .045 ? end[k] : b.up[k]; yaw(1); b.tc = .42; trunk.gx += dx * .10; trunk.gz += dz * .10; trunk.gt -= turn * .05; }
+        else if (was === 'lie') { w = W.lie; z = .62; for (let k = 0; k < SEG; k++) b.tp[k] = end[k]; yaw(1); b.tc = .62; trunk.gx += dx * .07; trunk.gz += dz * .07; if (b.t > STAGE.lie) b.stage = 'drag', b.t = 0; }
+        else { const g = 1 - ss(.0, STAGE.drag, b.t); w = W.drag; z = 1; for (let k = 0; k < SEG; k++) { const q = 1 - ss(.10 * (SEG - k), .9 + .30 * (SEG - k), b.t); b.tp[k] = b.tp[k] * (1 - q) + (k < 2 ? end[k] : end[k] - .10 * (1 - q)) * q; } yaw(g); b.tc = .8; if (b.t > STAGE.drag) b.stage = null; } }
+      for (let m = 0; m < n; m++) { let up = 0, side = 0; for (let k = 0; k < SEG; k++) { /* a length lags when the one before it is flung: that is what makes it a whip and not a rod */ const a = clamp(w[k] * w[k] * (b.tp[k] - b.p[k]) - 2 * z * w[k] * b.v[k] - .34 * up, -260, 260), c = clamp(w[k] * w[k] * (b.ty[k] - b.y[k]) - 2 * z * w[k] * b.w[k] - .30 * side, -160, 160); b.v[k] += a * h; b.w[k] += c * h; b.p[k] += b.v[k] * h; b.y[k] += b.w[k] * h; up += a; side += c; } }
+      b.clench += (b.tc - b.clench) * Math.min(1, dt * (b.stage === 'fall' ? 12 : 2.2)); }
+    for (let m = 0; m < n; m++) { const w = 6.2, z = .22; trunk.vx += (w * w * (trunk.gx - trunk.x) - 2 * z * w * trunk.vx) * h; trunk.vz += (w * w * (trunk.gz - trunk.z) - 2 * z * w * trunk.vz) * h; trunk.vt += (30 * (trunk.gt - trunk.tw) - 3 * trunk.vt) * h; trunk.x += trunk.vx * h; trunk.z += trunk.vz * h; trunk.tw += trunk.vt * h; }
+    pose();
+    for (const b of B) if (b.stage === 'fall') { let deep = 0, at_ = null; for (let k = 3; k <= SEG; k++) { const j = b.J1[k], d = ground(j[0], j[2]) + b.r * .40 - j[1]; if (d > deep) deep = d, at_ = j; } if (at_ || b.t > STAGE.fall) { const speed = Math.abs(b.v[0]) + Math.abs(b.v[1]) + Math.abs(b.v[2]) * .7, tip = b.J1[SEG], mid = b.J1[4]; for (let k = 0; k < SEG; k++) { b.v[k] *= [-.10, -.18, -.24, -.30, -.42][k]; b.w[k] *= .2; } b.stage = 'lie'; b.t = 0; const d = [Math.cos(b.a + b.blow.turn), Math.sin(b.a + b.blow.turn)]; trunk.vx += d[0] * .55; trunk.vz += d[1] * .55;
+      for (const o of B) if (o !== b) for (let k = 1; k < SEG; k++) { o.v[k] -= (.09 + .055 * k) * (.6 + .4 * Math.sin(o.ph * 5 + k)) * (1 + .5 * Math.cos(o.a - b.a)); o.w[k] += .05 * k * Math.sin(o.ph * 9 + k); } hits.push({ b, at: [...tip], mid: [...mid], speed }); } }
+    // wood does not sink into the ground: the shoulder is lifted by as much as the fist has gone in
+    for (const b of B) if (b.stage === 'lie' || b.stage === 'drag') { let deep = 0, r = 6; for (let k = 2; k <= SEG; k++) { const j = b.J1[k], d = ground(j[0], j[2]) + b.r * (k === 2 ? .5 : .32) - j[1]; if (d > deep) deep = d, r = Math.hypot(j[0], j[2]); } if (deep > 0) { b.p[0] += deep / Math.max(3, r); if (b.v[0] < 0) b.v[0] *= -.12; for (let k = 1; k < SEG; k++) if (b.v[k] < 0) b.v[k] *= .5; pose(b.i); } }
+    return hits; }
+  const rouse = (k = 1) => { for (const b of B) for (let j = 0; j < SEG; j++) { b.v[j] += k * (.25 + .2 * j) * Math.sin(b.ph * 7 + j); b.w[j] += k * (.2 + .12 * j) * Math.cos(b.ph * 5 + j * 2); } trunk.vt += .25 * k; };
+  pose(); return { B, M, trunk, step, pose, strike, aim, through, rouse, STAGE, get clock() { return clock; } };
+}
+
+// The whips: weightless-looking lines of eight points, hung from the bones and dragged through the air after them. at(i): the numbers the picture reads.
+export function makeWhips(list, rig, ground) {
+  const n = list.length, P = new Float32Array(n * NODES * 4), seen = new Float32Array(n * NODES * 4), flap = new Float32Array(n), O = new Float32Array(n * NODES * 3), q = [0, 0, 0]; let owed = 0, t = 0, since = 0, resting = false;
+  const reset = () => list.forEach((w, i) => { rig.through(w.bone, w.p, q); for (let k = 0; k < NODES; k++) { const o = (i * NODES + k) * 4, u = k / (NODES - 1); P[o] = O[(i * NODES + k) * 3] = q[0] + .10 * u * Math.sin(w.s * 40 + u * 3); P[o + 1] = O[(i * NODES + k) * 3 + 1] = q[1] - w.L * u; P[o + 2] = O[(i * NODES + k) * 3 + 2] = q[2] + .10 * u * Math.cos(w.s * 31 + u * 4); P[o + 3] = u; } }); reset();
+  const tick = (h, eye, wind) => { t += h; const g = 9.8 * h * h, keep = Math.exp(-1.3 * h), drag = .16;
+    for (let i = 0; i < n; i++) { const w = list[i], b0 = i * NODES; rig.through(w.bone, w.p, q); const seg = w.L / (NODES - 1), gx = wind * Math.sin(t * .9 + w.s * 9 + q[0] * .35) * h * h, gz = wind * Math.sin(t * .73 + w.s * 5 + q[2] * .3 + 2) * h * h;
+      for (let k = 1; k < NODES; k++) { const a = (b0 + k) * 4, c = (b0 + k) * 3, vx = P[a] - O[c], vy = P[a + 1] - O[c + 1], vz = P[a + 2] - O[c + 2], air = keep / (1 + drag * Math.sqrt(vx * vx + vy * vy + vz * vz) * 6); O[c] = P[a]; O[c + 1] = P[a + 1]; O[c + 2] = P[a + 2]; P[a] += clamp(vx * air, -.4, .4); P[a + 1] += clamp(vy * air, -.4, .4); P[a + 2] += clamp(vz * air, -.4, .4); P[a] += gx * k; P[a + 1] -= g; P[a + 2] += gz * k; }
+      P[b0 * 4] = q[0]; P[b0 * 4 + 1] = q[1]; P[b0 * 4 + 2] = q[2];
+      for (let r = 0; r < 3; r++) for (let k = 1; k < NODES; k++) { const a = (b0 + k) * 4, c = a - 4, dx = P[a] - P[c], dy = P[a + 1] - P[c + 1], dz = P[a + 2] - P[c + 2], l = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6, e = (l - seg) / l, f = k === 1 ? 0 : .42; P[c] += dx * e * f; P[c + 1] += dy * e * f; P[c + 2] += dz * e * f; const m = 1 - f; P[a] -= dx * e * m; P[a + 1] -= dy * e * m; P[a + 2] -= dz * e * m; }
+      for (let k = 1; k < NODES; k++) { const a = (b0 + k) * 4; if (P[a + 1] < 1.2) { const y = ground(P[a], P[a + 2]) - .02 - .012 * k; /* the ends sink into the snow or the grass */ if (P[a + 1] < y) { P[a + 1] = y; const c = (b0 + k) * 3; O[c] += (P[a] - O[c]) * .85; O[c + 1] = y; O[c + 2] += (P[a + 2] - O[c + 2]) * .85; } }
+        if (eye) { const dx = P[a] - eye[0], dz = P[a + 2] - eye[2], d = dx * dx + dz * dz; if (d < .64 && P[a + 1] < eye[1] + .8) { const l = Math.sqrt(d) || 1e-3, s = (.8 - l) / l; P[a] += dx * s; P[a + 2] += dz * s; } } } } };
+  // Dragged fast, a line pulled only by its root comes out ruler straight. A real one snakes: a wave runs down it, wider towards the loose end, and dies away when the pull does.
+  const show = (dt) => { seen.set(P); for (let i = 0; i < n; i++) { const w = list[i], m = (i * NODES + 3), v = Math.hypot(P[m * 4] - O[m * 3], P[m * 4 + 1] - O[m * 3 + 1], P[m * 4 + 2] - O[m * 3 + 2]), want = clamp((v - .05) * 2.4, 0, .15) * w.L; flap[i] += (want - flap[i]) * Math.min(1, dt * (want > flap[i] ? 22 : 4.5)); if (flap[i] < .004) continue; const c = Math.cos(w.s * 40), s = Math.sin(w.s * 40); for (let k = 1; k < NODES; k++) { const o = (i * NODES + k) * 4, A = flap[i] * (k / (NODES - 1)) ** .7, a = A * Math.sin(k * 1.15 - t * 21 + w.s * 23), b = A * .6 * Math.sin(k * .8 - t * 16 + w.s * 57); seen[o] += c * a - s * b; seen[o + 2] += s * a + c * b; } } }; show(0);
+  // The boughs breathe on while the whips rest. Each whip is set down whole at its root's new place: pulled there by the root alone it would lash.
+  const rejoin = () => { for (let i = 0; i < n; i++) { const w = list[i], b0 = i * NODES; rig.through(w.bone, w.p, q); const d = [0, 1, 2].map(c => q[c] - P[b0 * 4 + c]); for (let k = 0; k < NODES; k++) for (let c = 0; c < 3; c++) { P[(b0 + k) * 4 + c] += d[c]; O[(b0 + k) * 3 + c] += d[c]; } } };
+  // pace: 1 is true speed, 0 rest. Between them the whips' own clock runs slow, rather than in longer strides, so no picture ever moves them further than a full-speed one would.
+  return { P: seen, n, reset() { reset(); show(0); }, step(dt, eye, wind = 1, pace = 1) { if (!pace) { resting = true; return; } if (resting) { rejoin(); resting = false; owed = 0; show(0); } owed = Math.min(owed + dt * pace, .05); since += dt; if (owed < 1 / 60) return; while (owed >= 1 / 60) { tick(1 / 60, eye, wind); owed -= 1 / 60; } show(since); since = 0; } };
+}

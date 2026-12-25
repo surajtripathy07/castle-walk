@@ -27,11 +27,11 @@ These files and libraries are other people's work and keep their own licences. T
 | Rock Surface, by Amal Kumar | `castle/app/art/stone_scan.webp` (floors), and the inside page built from it | https://polyhaven.com/a/rock_surface | CC0 1.0 |
 | Grass004, by ambientCG (Lennart Demes) | `castle/app/art/d_w_grass.webp`, and the inside page built from it | https://ambientcg.com/a/Grass004 | CC0 1.0 |
 | Forest Leaves 04, by Rob Tuytel | `castle/app/art/d_w_floor.webp`, and the inside page built from it | https://polyhaven.com/a/forest_leaves_04 | CC0 1.0 |
-| Leaf Set 016, by ambientCG (Lennart Demes) | `castle/app/art/t_leaf.webp`, and the inside page built from it | https://ambientcg.com/a/LeafSet016 | CC0 1.0 |
-| Leaf Set 019, by ambientCG (Lennart Demes) | `castle/app/art/t_leaf.webp`, and the inside page built from it | https://ambientcg.com/a/LeafSet019 | CC0 1.0 |
-| Leaf Set 005, by ambientCG (Lennart Demes) | `castle/app/art/t_leaf.webp`, and the inside page built from it | https://ambientcg.com/a/LeafSet005 | CC0 1.0 |
-| Pine Needles 001, by ambientCG (Lennart Demes) | `castle/app/art/t_leaf.webp`, and the inside page built from it | https://ambientcg.com/a/PineNeedles001 | CC0 1.0 |
-| Fern 02, by Rob Tuytel and Rico Cilliers | `castle/app/art/t_leaf.webp`, and the inside page built from it | https://polyhaven.com/a/fern_02 | CC0 1.0 |
+| Leaf Set 016, by ambientCG (Lennart Demes) | `castle/app/art/t_leaf.webp`, the far trees drawn from it in `castle/app/art/ta_far.webp`, and the inside page built from it | https://ambientcg.com/a/LeafSet016 | CC0 1.0 |
+| Leaf Set 019, by ambientCG (Lennart Demes) | `castle/app/art/t_leaf.webp`, the far trees drawn from it in `castle/app/art/ta_far.webp`, and the inside page built from it | https://ambientcg.com/a/LeafSet019 | CC0 1.0 |
+| Leaf Set 005, by ambientCG (Lennart Demes) | `castle/app/art/t_leaf.webp`, the far trees drawn from it in `castle/app/art/ta_far.webp`, and the inside page built from it | https://ambientcg.com/a/LeafSet005 | CC0 1.0 |
+| Pine Needles 001, by ambientCG (Lennart Demes) | `castle/app/art/t_leaf.webp`, the far trees drawn from it in `castle/app/art/ta_far.webp`, and the inside page built from it | https://ambientcg.com/a/PineNeedles001 | CC0 1.0 |
+| Fern 02, by Rob Tuytel and Rico Cilliers | `castle/app/art/t_leaf.webp`, the far trees drawn from it in `castle/app/art/ta_far.webp`, and the inside page built from it | https://polyhaven.com/a/fern_02 | CC0 1.0 |
 | Pine Bark, by Dimitrios Savva | `castle/app/art/t_bark.webp`, and the inside page built from it | https://polyhaven.com/a/pine_bark | CC0 1.0 |
 | Jolcham Oak Bark 01, by Charlotte Baglioni | `castle/app/art/t_bark.webp`, and the inside page built from it | https://polyhaven.com/a/jolcham_oak_bark_01 | CC0 1.0 |
 | Bark Willow, by Dario Barresi and Dimitrios Savva | `castle/app/art/t_bark.webp`, and the inside page built from it | https://polyhaven.com/a/bark_willow | CC0 1.0 |

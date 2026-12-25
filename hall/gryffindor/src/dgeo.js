@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { box, lathe, surface, blob, merge, strip, buildSpiral } from './geo.js';
 import * as L from './dlayout.js';
+import { WHO } from './who.js';
+const GIRLS = WHO === 'girls';
 
 const { R, H, APEX, WT, BED } = L;
 const withUv = (g, fu) => { const p = g.attributes.position, uv = g.attributes.uv; if (fu) for (let i = 0; i < uv.count; i++) uv.setXY(i, ...fu(uv.getX(i), uv.getY(i))); return strip(g, true); };
@@ -63,6 +65,12 @@ function curtain(len, mode, seed) {
   // Cloth never hangs in even pleats: the folds crowd in places and open out in others.
   const fold = (u) => u * n + .55 * Math.sin(u * 7 + ph) + .3 * Math.sin(u * 17 + ph * 2) + ph;
   const sheet = (u0, u1, f, nu, nv = 24) => { const g = surface(nu, nv, (u, v) => f(u0 + (u1 - u0) * u, v), true); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, fold(u0 + (u1 - u0) * uv.getX(i)), uv.getY(i)); return strip(g, true); };
+  if (GIRLS && (mode === 1 || mode === 2)) {
+    // The girls' are heavier cloth: broad soft folds that swell over the cord, are gripped by it, and spread again to the hem.
+    const tie = .52, m = 5, W = .56, ease = (x) => x * x * (3 - 2 * x), soft = (u) => u * m + .22 * Math.sin(u * 6.283 + ph) + ph, w = (v) => v < tie ? W - (W - .13) * ease(Math.pow(v / tie, 1.25)) : .13 + (.30 - .13) * Math.pow((v - tie) / (1 - tie), .62), pouch = (v) => v < tie ? .075 * Math.sin(Math.PI * Math.pow(v / tie, 1.8)) : .035 * Math.sin(Math.PI * Math.pow((v - tie) / (1 - tie), .7));
+    const g = surface(150, 44, (u, v) => { const k = w(v), f = soft(u) * 6.283 + .7 * Math.sin(v * 2.6 + ph) + .25 * Math.sin(v * 7 + u * 9), s = mode === 1 ? u * k : len - (1 - u) * k, near = Math.exp(-(((v - tie) / .035) ** 2)), a = (.034 + .022 * Math.abs(v - tie)) * (1 - .6 * near); return [s, top - v * (top - bot) - .05 * u * (v < tie ? Math.sin(Math.PI * v / tie) : 0), pouch(v) * (.6 + .4 * Math.sin(u * Math.PI)) + a * (Math.sin(f) + .28 * Math.sin(2 * f + 1.1 + v * 2))]; }, true), uv = g.attributes.uv;
+    for (let i = 0; i < uv.count; i++) { const u = uv.getX(i), v = uv.getY(i); uv.setXY(i, soft(u) + (.7 * Math.sin(v * 2.6 + ph) + .25 * Math.sin(v * 7 + u * 9)) / 6.283, v); } return [strip(g, true)];
+  }
   if (mode === 1 || mode === 2) {
     // Tied back: bunched at the post, pinched at a cord, flaring above and below.
     const tie = .45, w = (v) => v < tie ? .38 - (.38 - .09) * Math.pow(v / tie, .7) : .09 + (.22 - .09) * Math.pow((v - tie) / (1 - tie), .8);

@@ -259,6 +259,9 @@ ${ja}
     // Velvet bed hangings: uv.x counts folds across the cloth (crest at sin>0), uv.y runs down from the rail.
     vec2 u=vUv2; float fold=sin(u.x*6.2832); vec2 t=texture(uCloth,vec2(u.x*.37,u.y*2.1)+vI.y).rg*2.-1.; vec3 T=normalize(cross(gn,vec3(0.,1.,.01))),B=cross(T,gn); n=normalize(gn+(T*t.x+B*t.y)*.3);
     alb=TINT*(.65+.6*nz(vec2(u.x*.11,u.y*.5)+vI.y).r)*(.9+.2*fold); ao*=.42+.58*(.5+.5*fold); float fz=pow(1.-max(dot(n,v),0.),2.2); sheen=(TINT*1.1+.006)*(.05+fz*.9)*(.5+.5*(.5+.5*fold)); rough=.92;
+    #ifdef MATT
+    sheen*=.35; ao=mix(ao,1.,.25); alb*=.92+.16*nz(u*vec2(.5,3.)+vI.y).g;
+    #endif
     #ifdef QUILT
     // The coverlet: wool in two reds, woven in a faded check, quilted in squares.
     vec2 cq=u*vec2(1.,1.); vec2 ck=abs(fract(cq/.34)-.5); float bandx=smoothstep(.30,.33,ck.x)*.5+smoothstep(.30,.33,ck.y)*.5; vec2 wt=texture(uWool,cq*5.).rg*2.-1.; vec2 sd=abs(fract(cq/.17)-.5)*.17; float st=smoothstep(.0,.03,min(.085-sd.x,.085-sd.y)); n=normalize(gn+vec3(wt.x,0.,wt.y)*.5+vec3((fract(cq/.17).x-.5)*.35*(1.-st),0.,(fract(cq/.17).y-.5)*.35*(1.-st))); alb=mix(TINT,vec3(.055,.03,.025),bandx*.8)*(.75+.5*nz(cq*.6).r)*(.8+.2*st); ao=.7+.3*st; sheen=alb*.12; rough=.95;

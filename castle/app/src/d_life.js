@@ -1,6 +1,6 @@
-// What moves and sounds in the grounds: the Willow, owls on their way home, the thing in the lake, eyes in the Forest, the chimney's smoke, and the night's sounds.
-// All of it is seen or heard from a distance. Nothing comes at the visitor, nothing can touch or move the visitor: the only thing here the visitor can walk into is the Willow's trunk.
-import * as THREE from 'three'; import { willowTree } from './t_willow.js'; import { PLAN } from './d_where.js'; import { makeKit, propMaterial, WOOD, ROUGH } from './d_kit.js'; import { GATE } from './d_lawns.js'; import { HUT } from './d_hut.js'; import { depthIn } from './d_forest.js';
+// What moves and sounds in the grounds: owls on their way home, the thing in the lake, eyes in the Forest, the chimney's smoke, and the night's sounds.
+// All of it is seen or heard from a distance. Nothing comes at the visitor, nothing can touch or move the visitor. The Whomping Willow is in yw_life.js.
+import * as THREE from 'three'; import { PLAN } from './d_where.js'; import { makeKit, propMaterial, WOOD, ROUGH } from './d_kit.js'; import { GATE } from './d_lawns.js'; import { HUT } from './d_hut.js'; import { depthIn } from './d_forest.js';
 import { XMAS } from './season.js'; const HUSH = XMAS ? [.6, 0, .25] : [1, 1, 1]; // snow swallows the wind and the leaves, and the lake is ice
 const hsh = (a, b = 0, c = 0) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); }, c01 = (v) => Math.max(0, Math.min(1, v)), ease = (t) => t * t * (3 - 2 * t);
 export const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -18,23 +18,6 @@ PLAN.names.push(['The wall runs on', 'Stone, then spruce and bramble grown throu
 
 export function life({ G, far, KO, g0, H }) {
   const calm = still(), me = { get x() { return G.me.x; }, get z() { return G.me.z; }, get yaw() { return G.me.yaw; } } /* the visitor is made after the places */, bark = [.05, .044, .038];
-  // ---- The Whomping Willow. A squat trunk and eleven boughs, each a thing of its own that turns about the point where it leaves the trunk.
-  // Still, it stirs: slow, heavy, never two boughs in time. When the visitor comes within 24 m the bough on the visitor's side draws back and comes down hard, then the next. The boughs reach about 7 m from the trunk and the visitor is held 0.7 of the tree's height away (about 7.7 m), so nothing passes through the visitor.
-  { const w = PLAN.willowWas, x = PLAN.willow.x, z = PLAN.willow.z, y = g0(x, z), S = Math.max(9, Math.min(13, w?.[3] || 11)), lean = [.09 * S, -.05 * S], hT = .34 * S, top = y + hT, tx = x + lean[0], tz = z + lean[1], knot = [.07, .06, .05];
-    // the body is grown in t_willow.js; what follows here is where it stands, how far it keeps the visitor off, and how it moves
-    G.posts.push([x, z, .7 * S]); /* the visitor is kept outside the boughs' reach, as the tree keeps everyone */ const W = willowTree({ far, x, y, z, S, lean, hT, code: location.hash.includes('code') }), boughs = [], tris = W.tris, OM = new THREE.Vector3();
-    far.S.add(W.trunk); far.hideInMirror.push(W.trunk);
-    for (const [i, b] of W.boughs.entries()) { far.S.add(b.M); far.hideInMirror.push(b.M); boughs.push({ M: b.M, a: b.a, ax: new THREE.Vector3(-Math.sin(b.a), 0, Math.cos(b.a)), w: .2 + .2 * hsh(i, 96), ph: hsh(i, 97) * 6.283, amp: (.03 + .03 * hsh(i, 98)) * (1.3 - .5 * b.big), hit: 0, t: 0, om: 0 }); }
-    let rest = 2.5, last = -1; const q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), nearest = (b, skip) => { let best = -1, bd = 9; boughs.forEach((o, i) => { let da = Math.abs(Math.atan2(Math.sin(o.a - b), Math.cos(o.a - b))); if (i === skip) da += 1; if (da < bd && o.hit === 0) { bd = da; best = i; } }); return best; };
-    // a swing: 1.3 s drawing back and up, .45 s coming down, 2.4 s easing home
-    const swing = (u) => u <= 0 ? 0 : u < 1.3 ? -.4 * ease(u / 1.3) : u < 1.75 ? -.4 + .95 * ease((u - 1.3) / .45) : u < 4.15 ? .55 * (1 - ease((u - 1.75) / 2.4)) : 0;
-    const pose = (t) => { const hold = G.willow.hold; for (const [i, o] of boughs.entries()) { let down = o.amp * Math.sin(t * o.w + o.ph) + o.amp * .5 * Math.sin(t * o.w * 2.3 + o.ph * 2), turn = o.amp * .8 * Math.sin(t * o.w * .7 + o.ph + 1); const U = (k) => { const q = boughs[(k + boughs.length) % boughs.length]; return hold ? ((k + boughs.length) % boughs.length === hold.i ? hold.u : 0) : q.hit ? q.t : 0; }; /* the boughs on either side are dragged after it, a little late and less far */ down += swing(U(i)) + .4 * (swing(U(i - 1) - .12) + swing(U(i + 1) - .12)); /* how fast it is turning, for the shoots that trail behind */ const was = swing(U(i) - .04) + .4 * (swing(U(i - 1) - .16) + swing(U(i + 1) - .16)), now = swing(U(i)) + .4 * (swing(U(i - 1) - .12) + swing(U(i + 1) - .12)); o.om += ((now - was) / .04 - o.om) * (hold ? 1 : .3); o.M.material.uniforms.uOmega.value.copy(o.ax).multiplyScalar(o.om); if (!hold && o.hit && o.t >= 4.3) o.hit = 0; q0.setFromAxisAngle(o.ax, down); q1.setFromAxisAngle(UP, turn); o.M.quaternion.copy(q1).multiply(q0); } };
-    // hold: { i, u } fixes one bough at a moment of its swing, for looking at it in pictures
-    G.willow = { boughs, x, z, tris, hold: null, toward: (b) => nearest(b, -1) };
-    if (!calm) G.live.push((dt, t) => { const d = Math.hypot(me.x - x, me.z - z); if (d > 420) return; if (G.willow.hold) { pose(G.willow.hold.t ?? t); return; }
-      if (d < 24 && d > 1) { rest -= dt; if (rest <= 0) { const best = nearest(Math.atan2(me.z - z, me.x - x), last); if (best >= 0) { boughs[best].hit = 1; boughs[best].t = 0; last = best; } rest = 1.6 + 1.8 * Math.random(); } } else rest = Math.min(rest, 1.2);
-      for (const o of boughs) if (o.hit) o.t += dt; pose(t); }); }
-
   // ---- Smoke from the cabin's chimney: the outside design's own puffs, moved to the stack that is built here.
   { const p = PLAN.hut; H.smoke = HUT.smoke ? [p.x + HUT.smoke[0], HUT.floor + HUT.smoke[1], p.z + HUT.smoke[2]] : [p.x, (HUT.floor ?? g0(p.x, p.z)) + HUT.ridge + 1.8, p.z - HUT.hz - HUT.t - .5]; }
 
@@ -71,7 +54,7 @@ export function life({ G, far, KO, g0, H }) {
       let next = 20 + Math.random() * 30; timers.push(setInterval(() => { next -= 1; if (next <= 0) { hoot(); next = 28 + Math.random() * 60; } }, 1000));
       return { A, out, srcs, timers, wind, water, leaves, fire, crack }; };
     const stop = () => { if (!on) return; const { A, out, srcs, timers } = on; for (const t of timers) clearInterval(t); try { out.gain.setTargetAtTime(0, A.currentTime, .15); } catch (e) { } const s = srcs; setTimeout(() => { for (const q of s) { try { q.stop(); } catch (e) { } } try { out.disconnect(); } catch (e) { } }, 700); on = null; };
-    G.sound = { prepare() { }, toggle() { if (on) { stop(); return false; } try { on = start(); } catch (e) { on = null; } return !!on; }, off: stop, get on() { return !!on; } };
+    G.sound = { prepare() { }, toggle() { if (on) { stop(); return false; } try { on = start(); } catch (e) { on = null; } return !!on; }, off: stop, get on() { return !!on; }, air: () => on };
     let tick = 0; G.live.push((dt, t) => { if (!on) return; tick -= dt; if (tick > 0) return; tick = .25; const { A, wind, water, leaves, fire, crack } = on, T = A.currentTime, k = G.depthIn || 0, ins = G.inside ? 1 : 0; let ds = 1e9; for (const p of shore) ds = Math.min(ds, Math.hypot(me.x - p[0], me.z - p[1])); const dh = Math.hypot(me.x - hearth[0], me.z - hearth[1]), gust = .6 + .4 * Math.sin(t * .23) * Math.sin(t * .071 + 1), set = (n, v) => n.gain.setTargetAtTime(v, T, .5);
       const air = G.fly?.on ? c01(G.fly.speed / 25) : 0; /* the wind of the visitor's own going, on the broom */ set(wind.g, .05 * HUSH[0] * gust * (1 - .6 * k) * (1 - .75 * ins) + .16 * air ** 1.5); wind.f.frequency.setTargetAtTime(240 + 220 * gust, T, 1); set(water.g, .028 * HUSH[1] * c01(1 - ds / 130) * (.6 + .4 * Math.sin(t * 1.9)) * (1 - ins) + .05 * (G.wading || 0) * (.55 + .45 * Math.sin(t * 5.3)) /* the water lapping at the visitor's knees */); set(leaves.g, .016 * HUSH[2] * (k + .15 * c01(1 - Math.hypot(me.x - PLAN.beech.x, me.z - PLAN.beech.z) / 40)) * gust * (1 - ins)); const fr = c01(1 - dh / (ins ? 11 : 7)) * (ins ? 1 : .35); set(fire.g, .05 * fr); set(crack, .07 * fr); }); }
 }

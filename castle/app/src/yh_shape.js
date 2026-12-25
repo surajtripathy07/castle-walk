@@ -1,0 +1,8 @@
+// The hippogriff's file (art/griff.bin, made by tools/yh_griff/bake.py), fetched by itself once the grounds are open.
+let came = null;
+export const fetchGriff = () => came ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'griff/shape.js'; s.onload = ok; s.onerror = no; document.head.append(s); }).then(async () => {
+  const t = atob(window.GRIFF_SHAPE), packed = new Uint8Array(t.length); window.GRIFF_SHAPE = null; for (let i = 0; i < t.length; i++) packed[i] = t.charCodeAt(i);
+  const b = new Uint8Array(await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()), hl = new DataView(b.buffer).getUint32(0, true), info = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + hl))); let o = 4 + hl;
+  const wide = (Kind, n, c, pad = c) => { const out = new Kind(n * pad); for (let k = 0; k < c; k++) { let v = 0; for (let i = 0; i < n; i++) { v = (v + (b[o + i] | b[o + n + i] << 8)) & 65535; out[i * pad + k] = v; } o += 2 * n; } return out; }, thin = (n, c) => { const out = new Uint8Array(n * c); for (let k = 0; k < c; k++) { for (let i = 0; i < n; i++) out[i * c + k] = b[o + i]; o += n; } return out; };
+  for (const id of ['near', 'plume', 'far']) { const p = info.parts[id], n = p.n; p.P = wide(Uint16Array, n, 3, 4); p.N = wide(Int16Array, n, 2); p.A = thin(n, 4); p.I = thin(n, 4); p.W = thin(n, 4); if (id === 'plume') { p.D = wide(Int16Array, n, 2); const ao = b.subarray(o, o += n); for (let i = 0; i < n; i++) p.P[i * 4 + 3] = ao[i] * 257; } else p.X = wide(Uint16Array, p.t * 3, 1); }
+  return info; }).catch((e) => { came = null; throw e; });
